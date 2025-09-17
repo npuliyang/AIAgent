@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>无人机安全检测夜间值守台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-gradient-start: #0b1020;
+      --bg-gradient-end: #111c33;
+      --card-bg: rgba(24, 36, 60, 0.85);
+      --card-border: rgba(94, 125, 255, 0.25);
+      --text-primary: #f5f7ff;
+      --text-secondary: #9aa6d6;
+      --accent: #5a7bff;
+      --accent-strong: #8a68ff;
+      --warning: #ff8f6b;
+      --success: #36d6a8;
+      --danger: #ff5c8d;
+      --grid-gap: 1.6rem;
+      font-family: 'Manrope', 'Segoe UI', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top right, rgba(48, 82, 255, 0.25), transparent 55%),
+        radial-gradient(circle at bottom left, rgba(255, 95, 162, 0.18), transparent 45%),
+        linear-gradient(160deg, var(--bg-gradient-start), var(--bg-gradient-end));
+      color: var(--text-primary);
+      backdrop-filter: blur(6px);
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      grid-template-rows: auto 1fr;
+      grid-template-areas:
+        "sidebar header"
+        "sidebar main";
+      min-height: 100vh;
+    }
+
+    aside {
+      grid-area: sidebar;
+      padding: 2.4rem 1.6rem;
+      background: rgba(10, 16, 32, 0.75);
+      border-right: 1px solid rgba(94, 125, 255, 0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 1.6rem;
+    }
+
+    header {
+      grid-area: header;
+      padding: 2rem 2.4rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    main {
+      grid-area: main;
+      padding: 0 2.4rem 2.4rem;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-rows: minmax(160px, auto);
+      gap: var(--grid-gap);
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      font-weight: 600;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      letter-spacing: 0.04em;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      margin-top: 0.35rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 1.6rem;
+      box-shadow: 0 18px 40px rgba(9, 12, 28, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      background: linear-gradient(120deg, rgba(90, 123, 255, 0.18), rgba(138, 104, 255, 0));
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+
+    .card:hover::after {
+      opacity: 1;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      border-radius: 999px;
+      padding: 0.35rem 0.9rem;
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      background: rgba(90, 123, 255, 0.16);
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .status-badge.success {
+      color: var(--success);
+      background: rgba(54, 214, 168, 0.12);
+    }
+
+    .status-badge.warning {
+      color: var(--warning);
+      background: rgba(255, 143, 107, 0.14);
+    }
+
+    .status-badge.danger {
+      color: var(--danger);
+      background: rgba(255, 92, 141, 0.14);
+    }
+
+    .metric-value {
+      font-size: 2.1rem;
+      font-weight: 700;
+      margin: 0.7rem 0 0.3rem;
+    }
+
+    .metric-label {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .task-item {
+      padding: 1.1rem 1.2rem;
+      border-radius: 16px;
+      background: rgba(21, 30, 48, 0.9);
+      border: 1px solid rgba(90, 123, 255, 0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      position: relative;
+    }
+
+    .task-item::before {
+      content: "";
+      position: absolute;
+      top: 1.2rem;
+      left: 0.8rem;
+      width: 4px;
+      height: calc(100% - 2.4rem);
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(90, 123, 255, 0.6), rgba(138, 104, 255, 0.4));
+    }
+
+    .task-item h3 {
+      font-size: 1rem;
+      margin-left: 0.8rem;
+    }
+
+    .task-item p {
+      margin: 0;
+      padding-left: 0.8rem;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+
+    .progress {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.3rem 0 0.2rem 0.8rem;
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+    }
+
+    .chart-card {
+      grid-column: span 2;
+    }
+
+    .chart-card canvas {
+      width: 100% !important;
+      height: 260px !important;
+    }
+
+    .events-card {
+      grid-column: span 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .events-list {
+      margin-top: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      overflow-y: auto;
+      max-height: 320px;
+      padding-right: 0.6rem;
+    }
+
+    .event-item {
+      background: rgba(18, 25, 42, 0.85);
+      border-radius: 14px;
+      border: 1px solid rgba(90, 123, 255, 0.12);
+      padding: 0.95rem 1.1rem;
+      display: flex;
+      gap: 0.8rem;
+    }
+
+    .event-time {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      width: 70px;
+    }
+
+    .event-details {
+      flex: 1;
+    }
+
+    footer {
+      grid-column: 1 / -1;
+      margin-top: var(--grid-gap);
+      padding: 1.1rem 1.6rem;
+      border-radius: 16px;
+      background: rgba(9, 13, 24, 0.85);
+      border: 1px solid rgba(90, 123, 255, 0.15);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    footer .actions {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .btn {
+      padding: 0.75rem 1.4rem;
+      border-radius: 999px;
+      border: none;
+      font-size: 0.9rem;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      background: linear-gradient(120deg, rgba(90, 123, 255, 0.9), rgba(138, 104, 255, 0.75));
+      color: var(--text-primary);
+      box-shadow: 0 8px 24px rgba(60, 90, 255, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn.secondary {
+      background: rgba(18, 26, 44, 0.9);
+      border: 1px solid rgba(90, 123, 255, 0.35);
+      box-shadow: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 32px rgba(60, 90, 255, 0.4);
+    }
+
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .toggle input {
+      appearance: none;
+      width: 38px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(90, 123, 255, 0.35);
+      background: rgba(18, 26, 44, 0.9);
+      position: relative;
+      transition: background 0.3s ease;
+    }
+
+    .toggle input::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      transition: transform 0.3s ease;
+    }
+
+    .toggle input:checked {
+      background: rgba(54, 214, 168, 0.35);
+      border-color: rgba(54, 214, 168, 0.6);
+    }
+
+    .toggle input:checked::after {
+      transform: translateX(18px);
+      background: var(--success);
+    }
+
+    @media (max-width: 1200px) {
+      .dashboard {
+        grid-template-columns: 220px 1fr;
+      }
+
+      main {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .chart-card {
+        grid-column: span 2;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .dashboard {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+          "header"
+          "sidebar"
+          "main";
+      }
+
+      aside {
+        flex-direction: row;
+        overflow-x: auto;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .chart-card {
+        grid-column: span 1;
+      }
+
+      footer {
+        flex-direction: column;
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <aside>
+      <div>
+        <h2>夜间巡检任务</h2>
+        <p class="subtitle">2024-08-15 / 值守班次 B</p>
+      </div>
+      <div class="task-list">
+        <div class="task-item">
+          <span class="status-badge success">进行中</span>
+          <h3>固件完整性校验</h3>
+          <p>目标版本：FC-3.2.4<br />预计剩余：18 分钟</p>
+          <div class="progress"><span style="width: 68%"></span></div>
+        </div>
+        <div class="task-item">
+          <span class="status-badge warning">待确认</span>
+          <h3>飞控渗透模拟</h3>
+          <p>模糊策略：导航链路随机扰动<br />预计剩余：32 分钟</p>
+          <div class="progress"><span style="width: 42%"></span></div>
+        </div>
+        <div class="task-item">
+          <span class="status-badge">排队中</span>
+          <h3>通信链路加密检测</h3>
+          <p>地面站链路：MAVLink v2 / TLS</p>
+          <div class="progress"><span style="width: 10%"></span></div>
+        </div>
+      </div>
+    </aside>
+
+    <header>
+      <div>
+        <h1>无人机安全检测夜间值守台</h1>
+        <p class="subtitle">实时掌握固件、飞控、通信链路的检测态势，支持一键调度与整改协同。</p>
+      </div>
+      <div class="actions">
+        <label class="toggle">
+          <input type="checkbox" checked />
+          护眼模式
+        </label>
+        <button class="btn secondary">导出当班报告</button>
+        <button class="btn">发布加固指令</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="card">
+        <div class="status-badge">固件</div>
+        <div class="metric-value">12</div>
+        <div class="metric-label">已完成固件校验</div>
+        <p class="subtitle">3 项待分析 / 最新完成时间 23:12</p>
+      </section>
+
+      <section class="card">
+        <div class="status-badge warning">飞控</div>
+        <div class="metric-value">4</div>
+        <div class="metric-label">发现高风险缺陷</div>
+        <p class="subtitle">导航指令注入成功率 12% / 建议暂停上线</p>
+      </section>
+
+      <section class="card">
+        <div class="status-badge success">通信</div>
+        <div class="metric-value">92%</div>
+        <div class="metric-label">链路加密覆盖度</div>
+        <p class="subtitle">TLS1.3 + 国密 SM2/SM4 协议 2 条链路待整改</p>
+      </section>
+
+      <section class="card chart-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1rem;">
+          <div>
+            <h3>当晚风险态势趋势</h3>
+            <p class="subtitle">按小时统计的高、中、低风险告警数量</p>
+          </div>
+          <span class="status-badge">实时更新</span>
+        </div>
+        <canvas id="trendChart"></canvas>
+      </section>
+
+      <section class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1rem;">
+          <div>
+            <h3>告警类型分布</h3>
+            <p class="subtitle">以最新 2 小时数据汇总</p>
+          </div>
+        </div>
+        <canvas id="alertChart"></canvas>
+      </section>
+
+      <section class="card events-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h3>实时事件流</h3>
+            <p class="subtitle">关键操作与告警自动记录</p>
+          </div>
+          <button class="btn secondary" style="padding:0.5rem 1rem; font-size:0.8rem;">查看全部</button>
+        </div>
+        <div class="events-list">
+          <div class="event-item">
+            <div class="event-time">23:24</div>
+            <div class="event-details">
+              <strong>飞控模糊测试告警</strong>
+              <p class="subtitle">姿态控制接口在异常序列 0xA7-0xBC 下响应超时，疑似拒绝服务风险。</p>
+            </div>
+          </div>
+          <div class="event-item">
+            <div class="event-time">23:17</div>
+            <div class="event-details">
+              <strong>固件哈希对比失败</strong>
+              <p class="subtitle">机型 HX-12R 任务载荷固件检测到未签名段，已自动触发隔离。</p>
+            </div>
+          </div>
+          <div class="event-item">
+            <div class="event-time">23:05</div>
+            <div class="event-details">
+              <strong>通信链路强度预警</strong>
+              <p class="subtitle">地面站链路启用旧版 ECDH 密钥协商，建议切换国密算法。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <div>
+          <strong>当前值守</strong>
+          <p class="subtitle">安全工程师：李工 / 支援渠道：SecOps 通道 3</p>
+        </div>
+        <div class="actions">
+          <button class="btn secondary">夜间视图设置</button>
+          <button class="btn">提交合规报告</button>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const trendCtx = document.getElementById('trendChart');
+    const alertCtx = document.getElementById('alertChart');
+
+    const gradientFactory = (ctx, colorStops) => {
+      const gradient = ctx.createLinearGradient(0, 0, 0, 240);
+      colorStops.forEach(([stop, color]) => gradient.addColorStop(stop, color));
+      return gradient;
+    };
+
+    const trendChart = new Chart(trendCtx, {
+      type: 'line',
+      data: {
+        labels: ['20:00', '21:00', '22:00', '23:00', '00:00', '01:00'],
+        datasets: [
+          {
+            label: '高风险',
+            data: [2, 4, 5, 7, 6, 4],
+            fill: true,
+            borderColor: '#ff5c8d',
+            tension: 0.4,
+            backgroundColor: (context) => gradientFactory(context.chart.ctx, [
+              [0, 'rgba(255, 92, 141, 0.32)'],
+              [1, 'rgba(255, 92, 141, 0.02)']
+            ]),
+            pointRadius: 3,
+            pointHoverRadius: 6
+          },
+          {
+            label: '中风险',
+            data: [5, 6, 8, 9, 8, 7],
+            fill: true,
+            borderColor: '#ffb677',
+            tension: 0.4,
+            backgroundColor: (context) => gradientFactory(context.chart.ctx, [
+              [0, 'rgba(255, 182, 119, 0.24)'],
+              [1, 'rgba(255, 182, 119, 0.02)']
+            ]),
+            pointRadius: 3,
+            pointHoverRadius: 6
+          },
+          {
+            label: '低风险',
+            data: [9, 8, 10, 12, 11, 10],
+            fill: true,
+            borderColor: '#5a7bff',
+            tension: 0.4,
+            backgroundColor: (context) => gradientFactory(context.chart.ctx, [
+              [0, 'rgba(90, 123, 255, 0.24)'],
+              [1, 'rgba(90, 123, 255, 0.02)']
+            ]),
+            pointRadius: 3,
+            pointHoverRadius: 6
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            labels: {
+              color: '#d5dcff',
+              boxWidth: 12,
+              font: {
+                family: 'Manrope'
+              }
+            }
+          },
+          tooltip: {
+            backgroundColor: 'rgba(9, 13, 24, 0.9)',
+            borderColor: 'rgba(138, 104, 255, 0.35)',
+            borderWidth: 1,
+            titleColor: '#fff',
+            bodyColor: '#d5dcff'
+          }
+        },
+        scales: {
+          x: {
+            ticks: {
+              color: '#9aa6d6'
+            },
+            grid: {
+              color: 'rgba(255, 255, 255, 0.04)'
+            }
+          },
+          y: {
+            ticks: {
+              color: '#9aa6d6'
+            },
+            grid: {
+              color: 'rgba(255, 255, 255, 0.04)'
+            }
+          }
+        }
+      }
+    });
+
+    const alertChart = new Chart(alertCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['固件', '飞控', '通信', '加密策略'],
+        datasets: [
+          {
+            data: [6, 4, 3, 2],
+            backgroundColor: [
+              'rgba(90, 123, 255, 0.85)',
+              'rgba(255, 92, 141, 0.85)',
+              'rgba(54, 214, 168, 0.85)',
+              'rgba(255, 182, 119, 0.85)'
+            ],
+            borderColor: 'rgba(9, 13, 24, 0.8)',
+            borderWidth: 2,
+            hoverOffset: 8
+          }
+        ]
+      },
+      options: {
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              color: '#d5dcff',
+              padding: 16,
+              font: {
+                family: 'Manrope'
+              }
+            }
+          },
+          tooltip: {
+            backgroundColor: 'rgba(9, 13, 24, 0.9)',
+            borderColor: 'rgba(138, 104, 255, 0.35)',
+            borderWidth: 1,
+            titleColor: '#fff',
+            bodyColor: '#d5dcff'
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
