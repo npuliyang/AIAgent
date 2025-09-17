@@ -83,6 +83,21 @@ python run_detection.py firmware.bin scenarios.json frames.json --baseline basel
 
 命令执行后会输出 JSON 格式的检测报告，覆盖固件校验结果、飞控渗透测试发现、通信链路检测与加密强度评分，可据此开展修复与合规核查。
 
+## 可视化联动体验
+
+`dronesec.dashboard` 模块提供了一个轻量级 HTTP 服务，将上述 Python 检测流程与夜间值守界面实时联动：
+
+```bash
+python -m dronesec.dashboard --host 0.0.0.0 --port 8080
+```
+
+启动后访问 `http://localhost:8080/` 即可打开夜间值守界面。界面会通过以下 API 与后端交互：
+
+- `GET /api/state`：获取最近一次检测结果（首次访问自动使用内置样例数据执行检测）。
+- `POST /api/run`：触发新一轮检测，可根据需求在请求体中传入自定义固件路径、渗透场景或链路抓包数据。
+
+服务端默认生成包含弱口令与后门样例的固件镜像、预设飞控渗透场景与通信帧，并复用 `dronesec` 各模块实时计算检测结果；前端按钮会在执行完毕后自动更新告警卡片、图表与事件流。
+
 ## 夜间测试可视化界面
 为支持夜间值守场景下的安全检测工作，提供了深色主题的测试操作界面原型，便于调度固件校验、飞控渗透与通信链路加密检测任务，并通过可视化组件快速掌握风险态势。界面要点如下：
 
@@ -92,5 +107,5 @@ python run_detection.py firmware.bin scenarios.json frames.json --baseline basel
 - **测试编排与日志面板**：左侧列表集中管理测试编排计划，右侧日志流实时滚动输出关键事件，便于追踪与溯源。
 - **快捷操作与夜间护眼模式**：底部工具条提供报告导出、联动补丁、护眼模式调节等快速操作入口。
 
-> 夜间界面原型存放于 `ui/night-test-dashboard.html`，可直接在浏览器打开查看。若需在真实环境部署，可将接口数据源替换为平台 API，并结合 WebSocket 推送实时风险信息。
+> 夜间界面存放于 `ui/night-test-dashboard.html`，推荐结合 `python -m dronesec.dashboard` 服务运行，实现检测结果的实时刷新。若需在生产环境部署，可将 API 数据源替换为实际平台接口，并扩展为 WebSocket 推送实时风险信息。
 

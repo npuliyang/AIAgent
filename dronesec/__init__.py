@@ -15,6 +15,7 @@ from .firmware import FirmwareCollector, FirmwareAnalyzer
 from .flight_control import FlightControlPenTester
 from .communication import CommunicationLinkInspector
 from .orchestrator import DroneSecurityFramework
+from .dashboard import run_interactive_assessment, serve as serve_dashboard
 
 __all__ = [
     "FirmwareFinding",
@@ -31,4 +32,6 @@ __all__ = [
     "FlightControlPenTester",
     "CommunicationLinkInspector",
     "DroneSecurityFramework",
+    "run_interactive_assessment",
+    "serve_dashboard",
 ]

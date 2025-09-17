@@ -6,13 +6,13 @@ import json
 from pathlib import Path
 from random import Random
 
-from dronesec.communication import LinkFrame
+from dronesec.communication import CommunicationLinkInspector, LinkFrame
 from dronesec.encryption import EncryptionStrengthEvaluator
 from dronesec.firmware import FirmwareAnalyzer, FirmwareCollector
 from dronesec.flight_control import FlightControlPenTester, SimulatedFlightController
 from dronesec.models import PenTestScenario
 from dronesec.orchestrator import DroneSecurityFramework
-from dronesec.communication import CommunicationLinkInspector
+from dronesec import run_interactive_assessment
 
 
 def create_random_payloads(count: int, size: int, seed: int = 42) -> list[bytes]:
@@ -89,3 +89,20 @@ def test_full_assessment_pipeline(tmp_path: Path) -> None:
 
     assert not assessment.link.findings, "Encrypted link should not produce findings"
     assert assessment.encryption.meets_policy is True
+
+
+def test_dashboard_sample_assessment_contains_expected_findings() -> None:
+    result = run_interactive_assessment({})
+    assert result["metadata"]["source"] == "sample"
+    assert result["firmware"]["findings"], "Sample firmware should produce findings"
+    assert result["pen_test"]["findings"], "Sample pen test should surface issues"
+    assert result["communication"]["handshake_completed"] is True
+
+
+def test_dashboard_custom_payload_surfaces_handshake_failure() -> None:
+    result = run_interactive_assessment(
+        {"handshake_completed": False, "observed_cipher": None, "key_length": 64}
+    )
+    issues = {finding["issue"] for finding in result["communication"]["findings"]}
+    assert any("握手" in issue or "Handshake" in issue for issue in issues)
+    assert result["encryption"]["meets_policy"] is False

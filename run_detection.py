@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 from typing import List
 
@@ -14,41 +13,8 @@ from dronesec import (
     FirmwareCollector,
     FlightControlPenTester,
 )
-from dronesec.communication import LinkFrame
 from dronesec.flight_control import SimulatedFlightController
-from dronesec.models import PenTestScenario
-
-
-def load_scenarios(path: Path) -> List[PenTestScenario]:
-    with path.open("r", encoding="utf-8") as handle:
-        raw = json.load(handle)
-    scenarios = []
-    for entry in raw:
-        scenarios.append(
-            PenTestScenario(
-                name=entry["name"],
-                description=entry.get("description", ""),
-                requires_authentication=entry.get("requires_authentication", True),
-                expected_response_time_ms=entry.get("expected_response_time_ms", 100),
-                allowed_commands=entry.get("allowed_commands", []),
-            )
-        )
-    return scenarios
-
-
-def load_frames(path: Path) -> List[LinkFrame]:
-    with path.open("r", encoding="utf-8") as handle:
-        raw = json.load(handle)
-    frames = []
-    for item in raw:
-        frames.append(
-            LinkFrame(
-                timestamp=item["timestamp"],
-                payload=bytes.fromhex(item["payload"]),
-                metadata=item.get("metadata"),
-            )
-        )
-    return frames
+from dronesec.io import load_frames, load_scenarios
 
 
 def main() -> None:

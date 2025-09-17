@@ -64,6 +64,79 @@
       align-items: center;
     }
 
+    header .actions {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .run-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      background: rgba(90, 123, 255, 0.08);
+      padding: 0.6rem 1rem;
+      border-radius: 999px;
+      border: 1px solid rgba(90, 123, 255, 0.25);
+    }
+
+    .run-controls .btn {
+      min-width: 120px;
+      padding: 0.55rem 1.2rem;
+    }
+
+    .run-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+    }
+
+    .run-status::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(90, 123, 255, 0.45);
+    }
+
+    .run-status.pending::before {
+      background: var(--warning);
+      box-shadow: 0 0 12px rgba(255, 143, 107, 0.45);
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    .run-status.error {
+      color: var(--danger);
+    }
+
+    .run-status.error::before {
+      background: var(--danger);
+      box-shadow: 0 0 12px rgba(255, 92, 141, 0.45);
+    }
+
+    .run-status.success::before {
+      background: var(--success);
+      box-shadow: 0 0 12px rgba(54, 214, 168, 0.45);
+    }
+
+    @keyframes pulse {
+      0%,
+      100% {
+        transform: scale(1);
+        opacity: 0.9;
+      }
+      50% {
+        transform: scale(1.25);
+        opacity: 0.4;
+      }
+    }
+
     main {
       grid-area: main;
       padding: 0 2.4rem 2.4rem;
@@ -245,6 +318,21 @@
       gap: 0.8rem;
     }
 
+    .event-item.empty {
+      justify-content: center;
+      align-items: center;
+      color: var(--text-secondary);
+      font-style: italic;
+      border-style: dashed;
+    }
+
+    .event-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.35rem;
+    }
+
     .event-time {
       font-size: 0.78rem;
       color: var(--text-secondary);
@@ -423,31 +511,34 @@
           <input type="checkbox" checked />
           护眼模式
         </label>
+        <div class="run-controls">
+          <button class="btn" id="runAssessmentBtn">执行检测</button>
+          <span class="run-status pending" id="runStatus">等待检测任务…</span>
+        </div>
         <button class="btn secondary">导出当班报告</button>
-        <button class="btn">发布加固指令</button>
       </div>
     </header>
 
     <main>
       <section class="card">
-        <div class="status-badge">固件</div>
-        <div class="metric-value">12</div>
-        <div class="metric-label">已完成固件校验</div>
-        <p class="subtitle">3 项待分析 / 最新完成时间 23:12</p>
+        <div class="status-badge" id="firmwareBadge">固件</div>
+        <div class="metric-value" id="firmwareMetric">-</div>
+        <div class="metric-label" id="firmwareMetricLabel">固件检测</div>
+        <p class="subtitle" id="firmwareSubtitle">等待检测任务…</p>
       </section>
 
       <section class="card">
-        <div class="status-badge warning">飞控</div>
-        <div class="metric-value">4</div>
-        <div class="metric-label">发现高风险缺陷</div>
-        <p class="subtitle">导航指令注入成功率 12% / 建议暂停上线</p>
+        <div class="status-badge" id="penBadge">飞控</div>
+        <div class="metric-value" id="penMetric">-</div>
+        <div class="metric-label" id="penMetricLabel">飞控渗透</div>
+        <p class="subtitle" id="penSubtitle">等待检测任务…</p>
       </section>
 
       <section class="card">
-        <div class="status-badge success">通信</div>
-        <div class="metric-value">92%</div>
-        <div class="metric-label">链路加密覆盖度</div>
-        <p class="subtitle">TLS1.3 + 国密 SM2/SM4 协议 2 条链路待整改</p>
+        <div class="status-badge" id="linkBadge">通信</div>
+        <div class="metric-value" id="linkMetric">-</div>
+        <div class="metric-label" id="linkMetricLabel">通信链路</div>
+        <p class="subtitle" id="linkSubtitle">等待检测任务…</p>
       </section>
 
       <section class="card chart-card">
@@ -479,28 +570,8 @@
           </div>
           <button class="btn secondary" style="padding:0.5rem 1rem; font-size:0.8rem;">查看全部</button>
         </div>
-        <div class="events-list">
-          <div class="event-item">
-            <div class="event-time">23:24</div>
-            <div class="event-details">
-              <strong>飞控模糊测试告警</strong>
-              <p class="subtitle">姿态控制接口在异常序列 0xA7-0xBC 下响应超时，疑似拒绝服务风险。</p>
-            </div>
-          </div>
-          <div class="event-item">
-            <div class="event-time">23:17</div>
-            <div class="event-details">
-              <strong>固件哈希对比失败</strong>
-              <p class="subtitle">机型 HX-12R 任务载荷固件检测到未签名段，已自动触发隔离。</p>
-            </div>
-          </div>
-          <div class="event-item">
-            <div class="event-time">23:05</div>
-            <div class="event-details">
-              <strong>通信链路强度预警</strong>
-              <p class="subtitle">地面站链路启用旧版 ECDH 密钥协商，建议切换国密算法。</p>
-            </div>
-          </div>
+        <div class="events-list" id="eventList">
+          <div class="event-item empty">等待检测结果加载…</div>
         </div>
       </section>
 
@@ -518,8 +589,29 @@
   </div>
 
   <script>
+    const runButton = document.getElementById('runAssessmentBtn');
+    const runStatus = document.getElementById('runStatus');
+    const firmwareBadge = document.getElementById('firmwareBadge');
+    const firmwareMetric = document.getElementById('firmwareMetric');
+    const firmwareMetricLabel = document.getElementById('firmwareMetricLabel');
+    const firmwareSubtitle = document.getElementById('firmwareSubtitle');
+    const penBadge = document.getElementById('penBadge');
+    const penMetric = document.getElementById('penMetric');
+    const penMetricLabel = document.getElementById('penMetricLabel');
+    const penSubtitle = document.getElementById('penSubtitle');
+    const linkBadge = document.getElementById('linkBadge');
+    const linkMetric = document.getElementById('linkMetric');
+    const linkMetricLabel = document.getElementById('linkMetricLabel');
+    const linkSubtitle = document.getElementById('linkSubtitle');
+    const eventList = document.getElementById('eventList');
+
     const trendCtx = document.getElementById('trendChart');
     const alertCtx = document.getElementById('alertChart');
+
+    const baseTrendLabels = ['20:00', '21:00', '22:00', '23:00', '00:00', '01:00'];
+    const baseTrendHigh = [2, 3, 4, 4, 3, 0];
+    const baseTrendMedium = [3, 4, 4, 3, 3, 0];
+    const baseTrendLow = [6, 5, 6, 5, 6, 0];
 
     const gradientFactory = (ctx, colorStops) => {
       const gradient = ctx.createLinearGradient(0, 0, 0, 240);
@@ -530,11 +622,11 @@
     const trendChart = new Chart(trendCtx, {
       type: 'line',
       data: {
-        labels: ['20:00', '21:00', '22:00', '23:00', '00:00', '01:00'],
+        labels: baseTrendLabels,
         datasets: [
           {
             label: '高风险',
-            data: [2, 4, 5, 7, 6, 4],
+            data: [...baseTrendHigh],
             fill: true,
             borderColor: '#ff5c8d',
             tension: 0.4,
@@ -547,7 +639,7 @@
           },
           {
             label: '中风险',
-            data: [5, 6, 8, 9, 8, 7],
+            data: [...baseTrendMedium],
             fill: true,
             borderColor: '#ffb677',
             tension: 0.4,
@@ -560,7 +652,7 @@
           },
           {
             label: '低风险',
-            data: [9, 8, 10, 12, 11, 10],
+            data: [...baseTrendLow],
             fill: true,
             borderColor: '#5a7bff',
             tension: 0.4,
@@ -621,7 +713,7 @@
         labels: ['固件', '飞控', '通信', '加密策略'],
         datasets: [
           {
-            data: [6, 4, 3, 2],
+            data: [0, 0, 0, 0],
             backgroundColor: [
               'rgba(90, 123, 255, 0.85)',
               'rgba(255, 92, 141, 0.85)',
@@ -655,6 +747,320 @@
           }
         }
       }
+    });
+
+    const badgeLevels = ['success', 'warning', 'danger'];
+    const statusClasses = ['pending', 'success', 'error'];
+    const runButtonDefaultText = runButton.textContent;
+
+    const bucketSeverity = (severity = '') => {
+      const normalized = severity.toLowerCase();
+      if (normalized === 'critical' || normalized === 'high') return 'high';
+      if (normalized === 'medium') return 'medium';
+      return 'low';
+    };
+
+    const severityClassFromBucket = (bucket) => {
+      if (bucket === 'high') return 'danger';
+      if (bucket === 'medium') return 'warning';
+      return 'success';
+    };
+
+    const countBySeverity = (findings = []) => {
+      const counts = { critical: 0, high: 0, medium: 0, low: 0 };
+      findings.forEach((finding) => {
+        const key = (finding.severity || '').toLowerCase();
+        if (key in counts) {
+          counts[key] += 1;
+        } else {
+          counts.low += 1;
+        }
+      });
+      return { counts, total: findings.length };
+    };
+
+    const determineBadgeLevel = (counts) => {
+      if ((counts.critical || 0) > 0 || (counts.high || 0) > 0) return 'danger';
+      if ((counts.medium || 0) > 0) return 'warning';
+      return 'success';
+    };
+
+    const setBadgeLevel = (element, level) => {
+      badgeLevels.forEach((cls) => element.classList.remove(cls));
+      if (level) {
+        element.classList.add(level);
+      }
+    };
+
+    const updateStatus = (state, message) => {
+      runStatus.textContent = message;
+      statusClasses.forEach((cls) => runStatus.classList.remove(cls));
+      if (state) {
+        runStatus.classList.add(state);
+      }
+    };
+
+    const setLoading = (isLoading) => {
+      runButton.disabled = isLoading;
+      runButton.textContent = isLoading ? '检测中…' : runButtonDefaultText;
+      if (isLoading) {
+        updateStatus('pending', '检测任务运行中…');
+      }
+    };
+
+    const summarizeAssessment = (assessment) => {
+      const firmwareSummary = countBySeverity(assessment.firmware?.findings || []);
+      const penSummary = countBySeverity(assessment.pen_test?.findings || []);
+      const linkSummary = countBySeverity(assessment.communication?.findings || []);
+      const encryptionIssues = assessment.encryption?.issues || [];
+      const overall = { high: 0, medium: 0, low: 0 };
+      const allFindings = [
+        ...(assessment.firmware?.findings || []),
+        ...(assessment.pen_test?.findings || []),
+        ...(assessment.communication?.findings || [])
+      ];
+      allFindings.forEach((finding) => {
+        overall[bucketSeverity(finding.severity)] += 1;
+      });
+      const encryptionBucket = assessment.encryption?.meets_policy ? 'medium' : 'high';
+      overall[encryptionBucket] += encryptionIssues.length;
+      const total = allFindings.length + encryptionIssues.length;
+      return {
+        firmware: firmwareSummary,
+        pen: penSummary,
+        communication: linkSummary,
+        encryptionIssues: encryptionIssues.length,
+        overall: { ...overall, total }
+      };
+    };
+
+    const updateTrend = (summary) => {
+      const updatedHigh = [...baseTrendHigh];
+      const updatedMedium = [...baseTrendMedium];
+      const updatedLow = [...baseTrendLow];
+      updatedHigh[updatedHigh.length - 1] = summary.overall.high;
+      updatedMedium[updatedMedium.length - 1] = summary.overall.medium;
+      const computedLow = Math.max(
+        0,
+        summary.overall.total - summary.overall.high - summary.overall.medium
+      );
+      updatedLow[updatedLow.length - 1] = computedLow;
+      trendChart.data.datasets[0].data = updatedHigh;
+      trendChart.data.datasets[1].data = updatedMedium;
+      trendChart.data.datasets[2].data = updatedLow;
+      trendChart.update();
+    };
+
+    const updateAlertChart = (summary) => {
+      alertChart.data.datasets[0].data = [
+        summary.firmware.total,
+        summary.pen.total,
+        summary.communication.total,
+        summary.encryptionIssues
+      ];
+      alertChart.update();
+    };
+
+    const formatBytes = (bytes) => {
+      if (!bytes) return '0 KB';
+      if (bytes < 1024) return `${bytes} B`;
+      return `${(bytes / 1024).toFixed(1)} KB`;
+    };
+
+    const updateCards = (assessment, summary) => {
+      setBadgeLevel(firmwareBadge, determineBadgeLevel(summary.firmware.counts));
+      firmwareMetric.textContent = summary.firmware.total;
+      firmwareMetricLabel.textContent = summary.firmware.total
+        ? '发现固件告警'
+        : '固件校验通过';
+      const firmwareDigest = (assessment.firmware?.sha256 || '').slice(0, 12) || '未知';
+      const signatureValid = assessment.firmware?.signature_valid;
+      const signatureText =
+        signatureValid === false
+          ? '签名校验未通过'
+          : signatureValid === true
+          ? '签名校验通过'
+          : '未配置签名校验';
+      firmwareSubtitle.textContent = `${formatBytes(
+        assessment.firmware?.size_bytes || 0
+      )} / SHA256 ${firmwareDigest}… · ${signatureText}`;
+
+      setBadgeLevel(penBadge, determineBadgeLevel(summary.pen.counts));
+      penMetric.textContent = summary.pen.total;
+      penMetricLabel.textContent = summary.pen.total ? '发现飞控缺陷' : '飞控渗透通过';
+      const executed = assessment.pen_test?.executed_scenarios?.length || 0;
+      const penHighlight = summary.pen.total
+        ? assessment.pen_test.findings[0]?.issue || '存在风险待查看'
+        : '所有场景响应正常';
+      penSubtitle.textContent = `执行 ${executed} 项场景 / ${penHighlight}`;
+
+      let linkLevel = 'success';
+      if (
+        !assessment.communication?.handshake_completed ||
+        (summary.communication.counts.critical || 0) > 0 ||
+        (summary.communication.counts.high || 0) > 0 ||
+        (!assessment.encryption?.meets_policy && summary.encryptionIssues > 0)
+      ) {
+        linkLevel = 'danger';
+      } else if (
+        (summary.communication.counts.medium || 0) > 0 ||
+        summary.encryptionIssues > 0 ||
+        assessment.encryption?.meets_policy === false
+      ) {
+        linkLevel = 'warning';
+      }
+      setBadgeLevel(linkBadge, linkLevel);
+      const encryptionScore = Math.round((assessment.encryption?.score || 0) * 100);
+      linkMetric.textContent = `${encryptionScore}%`;
+      linkMetricLabel.textContent = '加密得分';
+      const cipher = assessment.communication?.observed_cipher || '未协商';
+      const keyLength = assessment.communication?.key_length
+        ? `${assessment.communication.key_length} bits`
+        : '密钥长度未知';
+      const handshakeText = assessment.communication?.handshake_completed ? '握手成功' : '握手失败';
+      linkSubtitle.textContent = `${assessment.communication?.protocol || '未知协议'} / ${cipher} / ${keyLength} · ${handshakeText}`;
+    };
+
+    const updateEvents = (assessment) => {
+      eventList.innerHTML = '';
+      const events = [];
+      const pushEvent = (source, severity, title, details) => {
+        events.push({
+          source,
+          severity: (severity || 'low').toLowerCase(),
+          title,
+          details
+        });
+      };
+
+      (assessment.firmware?.findings || []).forEach((finding) =>
+        pushEvent('固件', finding.severity, finding.issue, finding.details)
+      );
+      (assessment.pen_test?.findings || []).forEach((finding) =>
+        pushEvent('飞控', finding.severity, finding.issue, finding.details)
+      );
+      (assessment.communication?.findings || []).forEach((finding) =>
+        pushEvent('通信链路', finding.severity, finding.issue, finding.details)
+      );
+      (assessment.encryption?.issues || []).forEach((issue) =>
+        pushEvent(
+          '加密策略',
+          assessment.encryption?.meets_policy ? 'medium' : 'critical',
+          issue,
+          `算法 ${assessment.encryption?.algorithm || '未知'} / 密钥 ${
+            assessment.encryption?.key_length || '未知'
+          }`
+        )
+      );
+
+      if (events.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'event-item empty';
+        empty.textContent = '本次检测未发现异常，持续监控中。';
+        eventList.appendChild(empty);
+        return;
+      }
+
+      const severityOrder = { critical: 0, high: 1, medium: 2, low: 3 };
+      events.sort((a, b) => severityOrder[a.severity] - severityOrder[b.severity]);
+      const baseTime = assessment.generated_at ? new Date(assessment.generated_at) : new Date();
+
+      events.forEach((event, index) => {
+        const eventElement = document.createElement('div');
+        eventElement.className = 'event-item';
+        const timeElement = document.createElement('div');
+        timeElement.className = 'event-time';
+        const eventTime = new Date(baseTime.getTime() - index * 60 * 1000);
+        const hours = String(eventTime.getHours()).padStart(2, '0');
+        const minutes = String(eventTime.getMinutes()).padStart(2, '0');
+        timeElement.textContent = `${hours}:${minutes}`;
+
+        const details = document.createElement('div');
+        details.className = 'event-details';
+        const title = document.createElement('div');
+        title.className = 'event-title';
+        const badge = document.createElement('span');
+        badge.className = `status-badge ${severityClassFromBucket(bucketSeverity(event.severity))}`;
+        badge.textContent = event.source;
+        const heading = document.createElement('strong');
+        heading.textContent = event.title;
+        const description = document.createElement('p');
+        description.className = 'subtitle';
+        description.textContent = event.details || '无详细信息';
+
+        title.appendChild(badge);
+        title.appendChild(heading);
+        details.appendChild(title);
+        details.appendChild(description);
+
+        eventElement.appendChild(timeElement);
+        eventElement.appendChild(details);
+        eventList.appendChild(eventElement);
+      });
+    };
+
+    const updateDashboard = (assessment) => {
+      const summary = summarizeAssessment(assessment);
+      updateCards(assessment, summary);
+      updateTrend(summary);
+      updateAlertChart(summary);
+      updateEvents(assessment);
+      const generatedAt = assessment.generated_at
+        ? new Date(assessment.generated_at)
+        : new Date();
+      updateStatus(
+        'success',
+        `最新检测时间 ${generatedAt.toLocaleTimeString('zh-CN', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        })}`
+      );
+    };
+
+    const fetchState = async () => {
+      updateStatus('pending', '正在加载检测结果…');
+      const response = await fetch('/api/state');
+      if (!response.ok) {
+        throw new Error('无法获取初始检测结果');
+      }
+      const payload = await response.json();
+      if (payload?.assessment) {
+        updateDashboard(payload.assessment);
+      } else {
+        throw new Error('接口返回数据异常');
+      }
+    };
+
+    const runAssessment = async () => {
+      setLoading(true);
+      try {
+        const response = await fetch('/api/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({})
+        });
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(errorText || '服务端返回异常');
+        }
+        const payload = await response.json();
+        updateDashboard(payload.assessment);
+      } catch (error) {
+        console.error(error);
+        updateStatus('error', `检测失败：${error.message || error}`);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    runButton.addEventListener('click', () => runAssessment());
+
+    window.addEventListener('DOMContentLoaded', () => {
+      fetchState().catch((error) => {
+        console.error(error);
+        updateStatus('error', '无法加载初始数据，请点击“执行检测”重试。');
+      });
     });
   </script>
 </body>
