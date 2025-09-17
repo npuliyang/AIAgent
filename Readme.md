@@ -66,6 +66,23 @@
 - 支持无人机群（Swarm）协同通信的安全检测。
 - 结合区块链技术记录固件供应链与检测结果，提升可追溯性。
 
+## Python 实现参考
+为验证上述检测方案的可操作性，项目提供了 `dronesec` Python 包与 `run_detection.py` 命令行工具，模拟实现固件校验、飞控渗透测试与通信链路加密检测流程：
+
+- **固件检测 (`dronesec.firmware`)**：读取固件镜像计算 SHA-256 指纹、比对基线签名，扫描可疑字符串与硬编码账号密码。
+- **飞控渗透 (`dronesec.flight_control`)**：基于飞控仿真控制器执行预设攻击场景，捕获未授权操作、超时与侧信道风险。
+- **通信链路检测 (`dronesec.communication`)**：对链路帧进行熵估计、校验握手与密钥长度，识别未加密或弱算法。
+- **加密强度评估 (`dronesec.encryption`)**：将链路加密参数与策略基线对照，量化得分并输出问题列表。
+- **整体编排 (`dronesec.orchestrator`)**：统一组织各模块，输出包含固件、飞控、链路与加密评估的综合报告。
+
+运行示例：
+
+```bash
+python run_detection.py firmware.bin scenarios.json frames.json --baseline baseline.json --approved approved.txt --cipher AES-256-GCM --key 256
+```
+
+命令执行后会输出 JSON 格式的检测报告，覆盖固件校验结果、飞控渗透测试发现、通信链路检测与加密强度评分，可据此开展修复与合规核查。
+
 ## 夜间测试可视化界面
 为支持夜间值守场景下的安全检测工作，提供了深色主题的测试操作界面原型，便于调度固件校验、飞控渗透与通信链路加密检测任务，并通过可视化组件快速掌握风险态势。界面要点如下：
 
