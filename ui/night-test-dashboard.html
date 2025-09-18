@@ -4,9 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>无人机安全检测夜间值守台</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700&display=swap"
+    rel="stylesheet"
+  />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -23,7 +26,12 @@
       --success: #36d6a8;
       --danger: #ff5c8d;
       --grid-gap: 1.6rem;
+      --shadow: 0 24px 60px rgba(9, 12, 28, 0.55);
       font-family: 'Manrope', 'Segoe UI', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
     }
 
     body {
@@ -38,30 +46,186 @@
 
     .dashboard {
       display: grid;
-      grid-template-columns: 260px 1fr;
+      grid-template-columns: 280px 1fr;
       grid-template-rows: auto 1fr;
       grid-template-areas:
-        "sidebar header"
-        "sidebar main";
+        'sidebar header'
+        'sidebar main';
       min-height: 100vh;
     }
 
     aside {
       grid-area: sidebar;
       padding: 2.4rem 1.6rem;
-      background: rgba(10, 16, 32, 0.75);
-      border-right: 1px solid rgba(94, 125, 255, 0.15);
+      background: rgba(10, 16, 32, 0.78);
+      border-right: 1px solid rgba(94, 125, 255, 0.12);
       display: flex;
       flex-direction: column;
-      gap: 1.6rem;
+      gap: 1.4rem;
+    }
+
+    .aside-card {
+      background: rgba(16, 24, 44, 0.86);
+      border: 1px solid rgba(94, 125, 255, 0.16);
+      border-radius: 18px;
+      padding: 1.4rem 1.2rem 1.6rem;
+      box-shadow: 0 14px 32px rgba(8, 12, 26, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .aside-card h2 {
+      margin: 0;
+      font-size: 1.12rem;
+      letter-spacing: 0.02em;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      margin: 0;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .task-item {
+      padding: 1.1rem 1.1rem 1rem 1.3rem;
+      border-radius: 16px;
+      background: rgba(21, 30, 48, 0.92);
+      border: 1px solid rgba(90, 123, 255, 0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      position: relative;
+    }
+
+    .task-item::before {
+      content: '';
+      position: absolute;
+      left: 0.75rem;
+      top: 1rem;
+      bottom: 1rem;
+      width: 3px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(90, 123, 255, 0.65), rgba(138, 104, 255, 0.32));
+    }
+
+    .task-item h3 {
+      margin: 0 0 0.2rem 0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .task-item p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      border-radius: 999px;
+      padding: 0.35rem 0.9rem;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      background: rgba(90, 123, 255, 0.16);
+      color: var(--accent);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .status-badge.success {
+      color: var(--success);
+      background: rgba(54, 214, 168, 0.14);
+    }
+
+    .status-badge.warning {
+      color: var(--warning);
+      background: rgba(255, 143, 107, 0.16);
+    }
+
+    .status-badge.danger {
+      color: var(--danger);
+      background: rgba(255, 92, 141, 0.16);
+    }
+
+    .progress {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.3rem;
+    }
+
+    .progress.small {
+      height: 5px;
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+    }
+
+    .status-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .status-list li {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .status-list strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .gps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.6rem 0.8rem;
+    }
+
+    .gps-grid .label {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      margin-bottom: 0.2rem;
     }
 
     header {
       grid-area: header;
-      padding: 2rem 2.4rem 1rem;
+      padding: 2rem 2.4rem 1.4rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 1.6rem;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.85rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
     }
 
     header .actions {
@@ -97,7 +261,7 @@
     }
 
     .run-status::before {
-      content: "";
+      content: '';
       width: 10px;
       height: 10px;
       border-radius: 50%;
@@ -137,229 +301,6 @@
       }
     }
 
-    main {
-      grid-area: main;
-      padding: 0 2.4rem 2.4rem;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      grid-auto-rows: minmax(160px, auto);
-      gap: var(--grid-gap);
-    }
-
-    h1, h2, h3 {
-      margin: 0;
-      font-weight: 600;
-    }
-
-    h1 {
-      font-size: 1.8rem;
-      letter-spacing: 0.04em;
-    }
-
-    .subtitle {
-      color: var(--text-secondary);
-      font-size: 0.95rem;
-      margin-top: 0.35rem;
-    }
-
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 18px;
-      padding: 1.6rem;
-      box-shadow: 0 18px 40px rgba(9, 12, 28, 0.45);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .card::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: 18px;
-      background: linear-gradient(120deg, rgba(90, 123, 255, 0.18), rgba(138, 104, 255, 0));
-      opacity: 0;
-      transition: opacity 0.4s ease;
-      pointer-events: none;
-    }
-
-    .card:hover::after {
-      opacity: 1;
-    }
-
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      border-radius: 999px;
-      padding: 0.35rem 0.9rem;
-      font-size: 0.8rem;
-      letter-spacing: 0.04em;
-      background: rgba(90, 123, 255, 0.16);
-      color: var(--accent);
-      text-transform: uppercase;
-    }
-
-    .status-badge.success {
-      color: var(--success);
-      background: rgba(54, 214, 168, 0.12);
-    }
-
-    .status-badge.warning {
-      color: var(--warning);
-      background: rgba(255, 143, 107, 0.14);
-    }
-
-    .status-badge.danger {
-      color: var(--danger);
-      background: rgba(255, 92, 141, 0.14);
-    }
-
-    .metric-value {
-      font-size: 2.1rem;
-      font-weight: 700;
-      margin: 0.7rem 0 0.3rem;
-    }
-
-    .metric-label {
-      color: var(--text-secondary);
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-
-    .task-list {
-      display: flex;
-      flex-direction: column;
-      gap: 1.2rem;
-    }
-
-    .task-item {
-      padding: 1.1rem 1.2rem;
-      border-radius: 16px;
-      background: rgba(21, 30, 48, 0.9);
-      border: 1px solid rgba(90, 123, 255, 0.15);
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-      position: relative;
-    }
-
-    .task-item::before {
-      content: "";
-      position: absolute;
-      top: 1.2rem;
-      left: 0.8rem;
-      width: 4px;
-      height: calc(100% - 2.4rem);
-      border-radius: 999px;
-      background: linear-gradient(180deg, rgba(90, 123, 255, 0.6), rgba(138, 104, 255, 0.4));
-    }
-
-    .task-item h3 {
-      font-size: 1rem;
-      margin-left: 0.8rem;
-    }
-
-    .task-item p {
-      margin: 0;
-      padding-left: 0.8rem;
-      color: var(--text-secondary);
-      font-size: 0.85rem;
-      line-height: 1.4;
-    }
-
-    .progress {
-      height: 6px;
-      background: rgba(255, 255, 255, 0.06);
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 0.3rem 0 0.2rem 0.8rem;
-    }
-
-    .progress span {
-      display: block;
-      height: 100%;
-      border-radius: inherit;
-      background: linear-gradient(90deg, var(--accent), var(--accent-strong));
-    }
-
-    .chart-card {
-      grid-column: span 2;
-    }
-
-    .chart-card canvas {
-      width: 100% !important;
-      height: 260px !important;
-    }
-
-    .events-card {
-      grid-column: span 1;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .events-list {
-      margin-top: 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-      overflow-y: auto;
-      max-height: 320px;
-      padding-right: 0.6rem;
-    }
-
-    .event-item {
-      background: rgba(18, 25, 42, 0.85);
-      border-radius: 14px;
-      border: 1px solid rgba(90, 123, 255, 0.12);
-      padding: 0.95rem 1.1rem;
-      display: flex;
-      gap: 0.8rem;
-    }
-
-    .event-item.empty {
-      justify-content: center;
-      align-items: center;
-      color: var(--text-secondary);
-      font-style: italic;
-      border-style: dashed;
-    }
-
-    .event-title {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      margin-bottom: 0.35rem;
-    }
-
-    .event-time {
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      width: 70px;
-    }
-
-    .event-details {
-      flex: 1;
-    }
-
-    footer {
-      grid-column: 1 / -1;
-      margin-top: var(--grid-gap);
-      padding: 1.1rem 1.6rem;
-      border-radius: 16px;
-      background: rgba(9, 13, 24, 0.85);
-      border: 1px solid rgba(90, 123, 255, 0.15);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    footer .actions {
-      display: flex;
-      gap: 1rem;
-    }
-
     .btn {
       padding: 0.75rem 1.4rem;
       border-radius: 999px;
@@ -369,7 +310,7 @@
       cursor: pointer;
       background: linear-gradient(120deg, rgba(90, 123, 255, 0.9), rgba(138, 104, 255, 0.75));
       color: var(--text-primary);
-      box-shadow: 0 8px 24px rgba(60, 90, 255, 0.35);
+      box-shadow: 0 10px 28px rgba(60, 90, 255, 0.35);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
@@ -379,9 +320,14 @@
       box-shadow: none;
     }
 
-    .btn:hover {
+    .btn:hover:not(:disabled) {
       transform: translateY(-2px);
       box-shadow: 0 16px 32px rgba(60, 90, 255, 0.4);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: progress;
     }
 
     .toggle {
@@ -401,11 +347,11 @@
       border: 1px solid rgba(90, 123, 255, 0.35);
       background: rgba(18, 26, 44, 0.9);
       position: relative;
-      transition: background 0.3s ease;
+      transition: background 0.3s ease, border-color 0.3s ease;
     }
 
     .toggle input::after {
-      content: "";
+      content: '';
       position: absolute;
       top: 2px;
       left: 2px;
@@ -413,7 +359,7 @@
       height: 12px;
       border-radius: 50%;
       background: var(--accent);
-      transition: transform 0.3s ease;
+      transition: transform 0.3s ease, background 0.3s ease;
     }
 
     .toggle input:checked {
@@ -426,11 +372,515 @@
       background: var(--success);
     }
 
-    @media (max-width: 1200px) {
-      .dashboard {
-        grid-template-columns: 220px 1fr;
-      }
+    main {
+      grid-area: main;
+      padding: 0 2.4rem 2.6rem;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-rows: minmax(200px, auto);
+      gap: var(--grid-gap);
+    }
 
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 1.8rem;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(120deg, rgba(90, 123, 255, 0.2), rgba(138, 104, 255, 0));
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    .card:hover::after {
+      opacity: 1;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+    .flight-card {
+      grid-column: span 2;
+      gap: 1.6rem;
+    }
+
+    .card-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .tab-group {
+      display: inline-flex;
+      background: rgba(12, 20, 38, 0.85);
+      border: 1px solid rgba(90, 123, 255, 0.2);
+      border-radius: 999px;
+      padding: 0.2rem;
+      gap: 0.2rem;
+    }
+
+    .tab-group button {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 0.5rem 1.1rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .tab-group button.active {
+      background: linear-gradient(120deg, rgba(90, 123, 255, 0.9), rgba(138, 104, 255, 0.65));
+      color: var(--text-primary);
+    }
+
+    .flight-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 1.6rem;
+    }
+
+    .flight-left {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .mode-switch {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .segmented {
+      display: inline-flex;
+      border-radius: 999px;
+      border: 1px solid rgba(90, 123, 255, 0.22);
+      padding: 0.2rem;
+      background: rgba(12, 20, 38, 0.8);
+    }
+
+    .segmented button {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 0.45rem 1.1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .segmented button.active {
+      background: rgba(90, 123, 255, 0.32);
+      color: var(--text-primary);
+    }
+
+    .scenario-brief {
+      background: rgba(12, 20, 38, 0.85);
+      border: 1px solid rgba(90, 123, 255, 0.14);
+      border-radius: 16px;
+      padding: 1.1rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .scenario-brief h4 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .bullet-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .bullet-list li::before {
+      content: '•';
+      margin-right: 0.4rem;
+      color: var(--accent);
+    }
+
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.4rem;
+    }
+
+    input[type='range'] {
+      width: 100%;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      outline: none;
+    }
+
+    input[type='range']::-webkit-slider-thumb {
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(90, 123, 255, 0.25);
+      cursor: pointer;
+    }
+
+    input[type='range']::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: none;
+    }
+
+    .flight-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .flight-right {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .gauge {
+      position: relative;
+      width: 220px;
+      height: 120px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+
+    .gauge canvas {
+      width: 220px !important;
+      height: 120px !important;
+    }
+
+    .gauge-center {
+      position: absolute;
+      bottom: 22px;
+      text-align: center;
+    }
+
+    .gauge-center strong {
+      display: block;
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .gauge-center span {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.08em;
+    }
+
+    .flight-stats {
+      width: 100%;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+    }
+
+    .flight-stats li {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.4rem 0.6rem;
+      background: rgba(12, 20, 38, 0.78);
+      border-radius: 12px;
+      border: 1px solid rgba(90, 123, 255, 0.12);
+    }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.8rem;
+    }
+
+    .timeline-step {
+      padding: 0.8rem 1rem;
+      border-radius: 14px;
+      background: rgba(12, 20, 38, 0.85);
+      border: 1px solid rgba(90, 123, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .timeline-step strong {
+      font-size: 0.85rem;
+    }
+
+    .timeline-step span {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .timeline-step.success {
+      border-color: rgba(54, 214, 168, 0.32);
+    }
+
+    .timeline-step.warning {
+      border-color: rgba(255, 143, 107, 0.28);
+    }
+
+    .timeline-step.danger {
+      border-color: rgba(255, 92, 141, 0.32);
+    }
+
+    .link-overview {
+      gap: 1.2rem;
+    }
+
+    .link-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.8rem;
+    }
+
+    .link-summary div {
+      background: rgba(12, 20, 38, 0.82);
+      border-radius: 14px;
+      padding: 0.8rem 1rem;
+      border: 1px solid rgba(90, 123, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      font-size: 0.85rem;
+    }
+
+    .link-summary .label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    .encryption-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .encryption-bar .bar {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .encryption-bar .bar span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+      transition: width 0.4s ease;
+    }
+
+    .encryption-bar .bar-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      gap: 0.6rem;
+    }
+
+    .link-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      font-size: 0.85rem;
+    }
+
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .control-row span.label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    select {
+      background: rgba(12, 20, 38, 0.9);
+      border: 1px solid rgba(90, 123, 255, 0.2);
+      border-radius: 12px;
+      padding: 0.45rem 0.8rem;
+      color: var(--text-primary);
+      font-size: 0.85rem;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .chip {
+      border: 1px solid rgba(90, 123, 255, 0.28);
+      border-radius: 999px;
+      padding: 0.35rem 0.9rem;
+      background: rgba(12, 20, 38, 0.85);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .chip.active {
+      background: rgba(90, 123, 255, 0.28);
+      color: var(--text-primary);
+      border-color: rgba(90, 123, 255, 0.45);
+    }
+
+    .metric-card {
+      gap: 1.2rem;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .metric-value {
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .metric-label {
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .chart-card {
+      grid-column: span 2;
+    }
+
+    .chart-card canvas {
+      width: 100% !important;
+      height: 260px !important;
+    }
+
+    .events-card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .events-list {
+      margin-top: 0.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      overflow-y: auto;
+      max-height: 320px;
+      padding-right: 0.6rem;
+    }
+
+    .event-item {
+      background: rgba(18, 25, 42, 0.88);
+      border-radius: 16px;
+      border: 1px solid rgba(90, 123, 255, 0.12);
+      padding: 0.95rem 1.1rem;
+      display: flex;
+      gap: 0.8rem;
+    }
+
+    .event-item.empty {
+      justify-content: center;
+      align-items: center;
+      color: var(--text-secondary);
+      font-style: italic;
+      border-style: dashed;
+    }
+
+    .event-time {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      width: 70px;
+    }
+
+    .event-details {
+      flex: 1;
+    }
+
+    .event-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.35rem;
+    }
+
+    footer {
+      grid-column: 1 / -1;
+      margin-top: var(--grid-gap);
+      padding: 1.1rem 1.6rem;
+      border-radius: 16px;
+      background: rgba(9, 13, 24, 0.88);
+      border: 1px solid rgba(90, 123, 255, 0.15);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    footer .actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 1280px) {
+      .dashboard {
+        grid-template-columns: 240px 1fr;
+      }
+      .flight-body {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 1100px) {
       main {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
@@ -438,15 +888,23 @@
       .chart-card {
         grid-column: span 2;
       }
+
+      .link-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .timeline {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 960px) {
       .dashboard {
         grid-template-columns: 1fr;
         grid-template-areas:
-          "header"
-          "sidebar"
-          "main";
+          'header'
+          'sidebar'
+          'main';
       }
 
       aside {
@@ -457,7 +915,12 @@
         z-index: 10;
       }
 
+      .aside-card {
+        min-width: 280px;
+      }
+
       main {
+        padding: 1.6rem;
         grid-template-columns: 1fr;
       }
 
@@ -475,36 +938,71 @@
 <body>
   <div class="dashboard">
     <aside>
-      <div>
-        <h2>夜间巡检任务</h2>
-        <p class="subtitle">2024-08-15 / 值守班次 B</p>
+      <div class="aside-card">
+        <div>
+          <h2>夜间巡检任务</h2>
+          <p class="subtitle">2024-08-15 / 值守班次 B</p>
+        </div>
+        <div class="task-list">
+          <div class="task-item">
+            <span class="status-badge success" id="taskFirmwareStatus">进行中</span>
+            <h3>固件完整性校验</h3>
+            <p id="taskFirmwareDetail">目标版本：FC-3.2.4 · 预计剩余 18 分钟</p>
+            <div class="progress"><span id="taskFirmwareProgress" style="width: 64%"></span></div>
+          </div>
+          <div class="task-item">
+            <span class="status-badge warning" id="taskPenStatus">待确认</span>
+            <h3>飞控渗透模拟</h3>
+            <p id="taskPenDetail">模糊策略：导航链路随机扰动 · 预计剩余 32 分钟</p>
+            <div class="progress"><span id="taskPenProgress" style="width: 42%"></span></div>
+          </div>
+          <div class="task-item">
+            <span class="status-badge" id="taskLinkStatus">排队中</span>
+            <h3>通信链路加密检测</h3>
+            <p id="taskLinkDetail">地面站链路：MAVLink v2 / TLS</p>
+            <div class="progress"><span id="taskLinkProgress" style="width: 18%"></span></div>
+          </div>
+        </div>
       </div>
-      <div class="task-list">
-        <div class="task-item">
-          <span class="status-badge success">进行中</span>
-          <h3>固件完整性校验</h3>
-          <p>目标版本：FC-3.2.4<br />预计剩余：18 分钟</p>
-          <div class="progress"><span style="width: 68%"></span></div>
+      <div class="aside-card">
+        <h2>系统状态</h2>
+        <ul class="status-list">
+          <li><span>最新检测</span><strong id="sidebarStatusLastRun">-</strong></li>
+          <li><span>链路握手</span><strong id="sidebarStatusHandshake">-</strong></li>
+          <li><span>加密得分</span><strong id="sidebarStatusEncryption">-</strong></li>
+        </ul>
+      </div>
+      <div class="aside-card">
+        <h2>GPS 模拟</h2>
+        <div class="gps-grid">
+          <div>
+            <span class="label">纬度</span>
+            <strong id="gpsLat">34.256°N</strong>
+          </div>
+          <div>
+            <span class="label">经度</span>
+            <strong id="gpsLon">108.947°E</strong>
+          </div>
+          <div>
+            <span class="label">航向</span>
+            <strong id="gpsHeading">96°</strong>
+          </div>
+          <div>
+            <span class="label">信号</span>
+            <strong id="gpsSignalLabel">稳定</strong>
+          </div>
         </div>
-        <div class="task-item">
-          <span class="status-badge warning">待确认</span>
-          <h3>飞控渗透模拟</h3>
-          <p>模糊策略：导航链路随机扰动<br />预计剩余：32 分钟</p>
-          <div class="progress"><span style="width: 42%"></span></div>
-        </div>
-        <div class="task-item">
-          <span class="status-badge">排队中</span>
-          <h3>通信链路加密检测</h3>
-          <p>地面站链路：MAVLink v2 / TLS</p>
-          <div class="progress"><span style="width: 10%"></span></div>
-        </div>
+        <div class="progress small"><span id="gpsSignalBar" style="width: 82%"></span></div>
+        <p class="subtitle" id="gpsStatus">信号稳定，误差 <span id="gpsError">±0.3 m</span></p>
       </div>
     </aside>
 
     <header>
       <div>
         <h1>无人机安全检测夜间值守台</h1>
-        <p class="subtitle">实时掌握固件、飞控、通信链路的检测态势，支持一键调度与整改协同。</p>
+        <p class="subtitle">
+          实时掌握固件、飞控、通信链路的检测态势，支持一键调度与整改协同。
+        </p>
       </div>
       <div class="actions">
         <label class="toggle">
@@ -520,25 +1018,205 @@
     </header>
 
     <main>
-      <section class="card">
-        <div class="status-badge" id="firmwareBadge">固件</div>
-        <div class="metric-value" id="firmwareMetric">-</div>
-        <div class="metric-label" id="firmwareMetricLabel">固件检测</div>
-        <p class="subtitle" id="firmwareSubtitle">等待检测任务…</p>
+      <section class="card flight-card">
+        <div class="card-heading">
+          <div>
+            <h3>飞行状态写控制</h3>
+            <p class="subtitle">对姿态、航线与应急链路进行实时验证与回归测试</p>
+          </div>
+          <div class="tab-group" id="scenarioTabs">
+            <button class="active" data-scenario="attitude">姿态控制</button>
+            <button data-scenario="route">航线校验</button>
+            <button data-scenario="emergency">应急联动</button>
+          </div>
+        </div>
+        <div class="flight-body">
+          <div class="flight-left">
+            <div class="mode-switch">
+              <div>
+                <span class="subtitle">当前模式</span>
+                <h4 id="modeLabel" style="margin: 0; font-size: 1.1rem;">手动 MANUAL</h4>
+              </div>
+              <div class="segmented" id="modeSegmented">
+                <button class="active" data-mode="MANUAL">MANUAL</button>
+                <button data-mode="AUTO">AUTO</button>
+              </div>
+            </div>
+            <div class="scenario-brief">
+              <h4 id="scenarioTitle">姿态控制模糊</h4>
+              <p class="subtitle" id="scenarioDescription">高频随机指令扰动姿态控制接口</p>
+              <ul class="bullet-list" id="scenarioChecklist">
+                <li>IMU 噪声注入幅度：12%</li>
+                <li>姿态误差阈值：±3.5°</li>
+                <li>响应回正时间目标：800 ms</li>
+              </ul>
+            </div>
+            <div class="slider-group">
+              <label for="throttleSlider">推力调度 <span id="throttleValue">68%</span></label>
+              <input type="range" id="throttleSlider" min="0" max="100" value="68" />
+            </div>
+            <div class="flight-actions">
+              <button class="btn secondary" id="simulateAnomalyBtn">模拟异常</button>
+              <button class="btn" id="restoreBtn">执行恢复</button>
+            </div>
+          </div>
+          <div class="flight-right">
+            <div class="gauge">
+              <canvas id="attitudeGauge"></canvas>
+              <div class="gauge-center">
+                <strong id="gaugeValue">0%</strong>
+                <span>控制健康度</span>
+              </div>
+            </div>
+            <ul class="flight-stats">
+              <li><span>当前响应</span><strong id="scenarioLatency">-</strong></li>
+              <li><span>风险级别</span><strong id="scenarioRisk">-</strong></li>
+              <li><span>允许指令</span><strong id="scenarioCommands">-</strong></li>
+            </ul>
+          </div>
+        </div>
+        <div class="timeline" id="flightTimeline">
+          <div class="timeline-step"><strong>21:05</strong><span>等待检测结果…</span></div>
+          <div class="timeline-step"><strong>21:20</strong><span>等待检测结果…</span></div>
+          <div class="timeline-step"><strong>21:35</strong><span>等待检测结果…</span></div>
+        </div>
       </section>
 
-      <section class="card">
-        <div class="status-badge" id="penBadge">飞控</div>
-        <div class="metric-value" id="penMetric">-</div>
-        <div class="metric-label" id="penMetricLabel">飞控渗透</div>
-        <p class="subtitle" id="penSubtitle">等待检测任务…</p>
+      <section class="card link-overview">
+        <div class="card-heading">
+          <div>
+            <h3>链路渗透态势总览</h3>
+            <p class="subtitle">检测版本 v0.3</p>
+          </div>
+          <span class="status-badge" id="linkOverviewBadge">待检测</span>
+        </div>
+        <div class="link-summary">
+          <div>
+            <span class="label">握手状态</span>
+            <strong id="handshakeStatusText">-</strong>
+          </div>
+          <div>
+            <span class="label">观测加密</span>
+            <strong id="cipherStatusText">-</strong>
+          </div>
+          <div>
+            <span class="label">密钥强度</span>
+            <strong id="keyStatusText">-</strong>
+          </div>
+        </div>
+        <div class="encryption-bar">
+          <div class="bar"><span id="encryptionScoreBar" style="width: 0%"></span></div>
+          <div class="bar-label">
+            <span>策略符合度</span>
+            <strong id="encryptionScoreLabel">0%</strong>
+            <span class="status-badge" id="encryptionPolicyBadge">策略未评估</span>
+          </div>
+        </div>
+        <div class="link-controls">
+          <div class="control-row">
+            <span class="label">握手控制</span>
+            <label class="toggle" style="justify-content: space-between;">
+              <span>地面站握手状态</span>
+              <input type="checkbox" id="handshakeToggle" checked />
+            </label>
+          </div>
+          <div class="control-row">
+            <span class="label">观测加密</span>
+            <select id="cipherSelect">
+              <option value="AES-256-GCM">AES-256-GCM</option>
+              <option value="AES-128-GCM">AES-128-GCM</option>
+              <option value="SM4-GCM">SM4-GCM</option>
+              <option value="CHACHA20-POLY1305">ChaCha20-Poly1305</option>
+              <option value="NONE">未加密</option>
+            </select>
+          </div>
+          <div class="control-row">
+            <span class="label">密钥长度</span>
+            <div style="display:flex; align-items:center; gap:0.8rem;">
+              <input type="range" id="keySlider" min="64" max="512" step="32" value="256" />
+              <span id="keyValueLabel">256 bits</span>
+            </div>
+          </div>
+          <div class="control-row">
+            <span class="label">要求算法</span>
+            <div class="chip-group" id="requiredAlgorithmChips">
+              <button class="chip active" data-target="required" data-algorithm="aes-256-gcm">AES-256-GCM</button>
+              <button class="chip active" data-target="required" data-algorithm="sm4-gcm">SM4-GCM</button>
+              <button class="chip" data-target="required" data-algorithm="tls1.3">TLS 1.3</button>
+            </div>
+          </div>
+          <div class="control-row">
+            <span class="label">允许算法</span>
+            <div class="chip-group" id="allowedAlgorithmChips">
+              <button class="chip active" data-target="allowed" data-algorithm="aes-256-gcm">AES-256-GCM</button>
+              <button class="chip active" data-target="allowed" data-algorithm="sm4-gcm">SM4-GCM</button>
+              <button class="chip active" data-target="allowed" data-algorithm="chacha20-poly1305">ChaCha20-Poly1305</button>
+              <button class="chip" data-target="allowed" data-algorithm="aes-128-gcm">AES-128-GCM</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="card metric-card">
+        <div class="card-heading">
+          <div>
+            <h3>固件安全校验</h3>
+            <p class="subtitle" id="firmwareSubtitle">等待检测任务…</p>
+          </div>
+          <span class="status-badge" id="firmwareBadge">固件</span>
+        </div>
+        <div class="metric-grid">
+          <div>
+            <div class="metric-value" id="firmwareMetric">-</div>
+            <div class="metric-label" id="firmwareMetricLabel">固件检测</div>
+          </div>
+          <ul class="bullet-list">
+            <li id="firmwareDigestLabel">镜像指纹：-</li>
+            <li id="firmwareSignatureLabel">签名校验状态：未知</li>
+            <li id="firmwareSourceLabel">镜像来源：样例</li>
+          </ul>
+        </div>
       </section>
 
-      <section class="card">
-        <div class="status-badge" id="linkBadge">通信</div>
-        <div class="metric-value" id="linkMetric">-</div>
-        <div class="metric-label" id="linkMetricLabel">通信链路</div>
-        <p class="subtitle" id="linkSubtitle">等待检测任务…</p>
+      <section class="card metric-card">
+        <div class="card-heading">
+          <div>
+            <h3>飞控渗透结果</h3>
+            <p class="subtitle" id="penSubtitle">等待检测任务…</p>
+          </div>
+          <span class="status-badge" id="penBadge">飞控</span>
+        </div>
+        <div class="metric-grid">
+          <div>
+            <div class="metric-value" id="penMetric">-</div>
+            <div class="metric-label" id="penMetricLabel">飞控渗透</div>
+          </div>
+          <ul class="bullet-list">
+            <li id="penScenarioHighlight">关键场景：-</li>
+            <li id="penAuthLabel">认证要求：-</li>
+            <li id="penNextAction">建议操作：-</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="card metric-card">
+        <div class="card-heading">
+          <div>
+            <h3>通信链路指标</h3>
+            <p class="subtitle" id="linkSubtitle">等待检测任务…</p>
+          </div>
+          <span class="status-badge" id="linkBadge">通信</span>
+        </div>
+        <div class="metric-grid">
+          <div>
+            <div class="metric-value" id="linkMetric">-</div>
+            <div class="metric-label" id="linkMetricLabel">通信链路</div>
+          </div>
+          <ul class="bullet-list">
+            <li id="linkProtocolLabel">协议：-</li>
+            <li id="linkCipherLabel">加密算法：-</li>
+            <li id="linkKeyLabel">密钥长度：-</li>
+          </ul>
+        </div>
       </section>
 
       <section class="card chart-card">
@@ -587,26 +1265,93 @@
       </footer>
     </main>
   </div>
-
   <script>
     const runButton = document.getElementById('runAssessmentBtn');
     const runStatus = document.getElementById('runStatus');
+
     const firmwareBadge = document.getElementById('firmwareBadge');
     const firmwareMetric = document.getElementById('firmwareMetric');
     const firmwareMetricLabel = document.getElementById('firmwareMetricLabel');
     const firmwareSubtitle = document.getElementById('firmwareSubtitle');
+    const firmwareDigestLabel = document.getElementById('firmwareDigestLabel');
+    const firmwareSignatureLabel = document.getElementById('firmwareSignatureLabel');
+    const firmwareSourceLabel = document.getElementById('firmwareSourceLabel');
+
     const penBadge = document.getElementById('penBadge');
     const penMetric = document.getElementById('penMetric');
     const penMetricLabel = document.getElementById('penMetricLabel');
     const penSubtitle = document.getElementById('penSubtitle');
+    const penScenarioHighlight = document.getElementById('penScenarioHighlight');
+    const penAuthLabel = document.getElementById('penAuthLabel');
+    const penNextAction = document.getElementById('penNextAction');
+
     const linkBadge = document.getElementById('linkBadge');
     const linkMetric = document.getElementById('linkMetric');
     const linkMetricLabel = document.getElementById('linkMetricLabel');
     const linkSubtitle = document.getElementById('linkSubtitle');
-    const eventList = document.getElementById('eventList');
+    const linkProtocolLabel = document.getElementById('linkProtocolLabel');
+    const linkCipherLabel = document.getElementById('linkCipherLabel');
+    const linkKeyLabel = document.getElementById('linkKeyLabel');
+
+    const linkOverviewBadge = document.getElementById('linkOverviewBadge');
+    const handshakeStatusText = document.getElementById('handshakeStatusText');
+    const cipherStatusText = document.getElementById('cipherStatusText');
+    const keyStatusText = document.getElementById('keyStatusText');
+    const encryptionScoreBar = document.getElementById('encryptionScoreBar');
+    const encryptionScoreLabel = document.getElementById('encryptionScoreLabel');
+    const encryptionPolicyBadge = document.getElementById('encryptionPolicyBadge');
+
+    const handshakeToggle = document.getElementById('handshakeToggle');
+    const cipherSelect = document.getElementById('cipherSelect');
+    const keySlider = document.getElementById('keySlider');
+    const keyValueLabel = document.getElementById('keyValueLabel');
+
+    const requiredAlgorithmChips = document.querySelectorAll('[data-target="required"]');
+    const allowedAlgorithmChips = document.querySelectorAll('[data-target="allowed"]');
+
+    const scenarioTabs = document.querySelectorAll('#scenarioTabs button');
+    const scenarioTitle = document.getElementById('scenarioTitle');
+    const scenarioDescription = document.getElementById('scenarioDescription');
+    const scenarioChecklist = document.getElementById('scenarioChecklist');
+    const scenarioLatency = document.getElementById('scenarioLatency');
+    const scenarioRisk = document.getElementById('scenarioRisk');
+    const scenarioCommands = document.getElementById('scenarioCommands');
+
+    const throttleSlider = document.getElementById('throttleSlider');
+    const throttleValue = document.getElementById('throttleValue');
+    const simulateAnomalyBtn = document.getElementById('simulateAnomalyBtn');
+    const restoreBtn = document.getElementById('restoreBtn');
+    const modeSegmented = document.getElementById('modeSegmented');
+    const modeLabel = document.getElementById('modeLabel');
+
+    const attitudeGaugeCtx = document.getElementById('attitudeGauge');
+    const gaugeValue = document.getElementById('gaugeValue');
+    const flightTimeline = document.getElementById('flightTimeline');
 
     const trendCtx = document.getElementById('trendChart');
     const alertCtx = document.getElementById('alertChart');
+
+    const sidebarStatusLastRun = document.getElementById('sidebarStatusLastRun');
+    const sidebarStatusHandshake = document.getElementById('sidebarStatusHandshake');
+    const sidebarStatusEncryption = document.getElementById('sidebarStatusEncryption');
+
+    const taskFirmwareStatus = document.getElementById('taskFirmwareStatus');
+    const taskFirmwareDetail = document.getElementById('taskFirmwareDetail');
+    const taskFirmwareProgress = document.getElementById('taskFirmwareProgress');
+    const taskPenStatus = document.getElementById('taskPenStatus');
+    const taskPenDetail = document.getElementById('taskPenDetail');
+    const taskPenProgress = document.getElementById('taskPenProgress');
+    const taskLinkStatus = document.getElementById('taskLinkStatus');
+    const taskLinkDetail = document.getElementById('taskLinkDetail');
+    const taskLinkProgress = document.getElementById('taskLinkProgress');
+
+    const gpsHeading = document.getElementById('gpsHeading');
+    const gpsSignalLabel = document.getElementById('gpsSignalLabel');
+    const gpsSignalBar = document.getElementById('gpsSignalBar');
+    const gpsStatus = document.getElementById('gpsStatus');
+    const gpsError = document.getElementById('gpsError');
+
+    const eventList = document.getElementById('eventList');
 
     const baseTrendLabels = ['20:00', '21:00', '22:00', '23:00', '00:00', '01:00'];
     const baseTrendHigh = [2, 3, 4, 4, 3, 0];
@@ -630,10 +1375,11 @@
             fill: true,
             borderColor: '#ff5c8d',
             tension: 0.4,
-            backgroundColor: (context) => gradientFactory(context.chart.ctx, [
-              [0, 'rgba(255, 92, 141, 0.32)'],
-              [1, 'rgba(255, 92, 141, 0.02)']
-            ]),
+            backgroundColor: (context) =>
+              gradientFactory(context.chart.ctx, [
+                [0, 'rgba(255, 92, 141, 0.32)'],
+                [1, 'rgba(255, 92, 141, 0.02)']
+              ]),
             pointRadius: 3,
             pointHoverRadius: 6
           },
@@ -643,10 +1389,11 @@
             fill: true,
             borderColor: '#ffb677',
             tension: 0.4,
-            backgroundColor: (context) => gradientFactory(context.chart.ctx, [
-              [0, 'rgba(255, 182, 119, 0.24)'],
-              [1, 'rgba(255, 182, 119, 0.02)']
-            ]),
+            backgroundColor: (context) =>
+              gradientFactory(context.chart.ctx, [
+                [0, 'rgba(255, 182, 119, 0.24)'],
+                [1, 'rgba(255, 182, 119, 0.02)']
+              ]),
             pointRadius: 3,
             pointHoverRadius: 6
           },
@@ -656,10 +1403,11 @@
             fill: true,
             borderColor: '#5a7bff',
             tension: 0.4,
-            backgroundColor: (context) => gradientFactory(context.chart.ctx, [
-              [0, 'rgba(90, 123, 255, 0.24)'],
-              [1, 'rgba(90, 123, 255, 0.02)']
-            ]),
+            backgroundColor: (context) =>
+              gradientFactory(context.chart.ctx, [
+                [0, 'rgba(90, 123, 255, 0.24)'],
+                [1, 'rgba(90, 123, 255, 0.02)']
+              ]),
             pointRadius: 3,
             pointHoverRadius: 6
           }
@@ -749,6 +1497,34 @@
       }
     });
 
+    const gaugeChart = new Chart(attitudeGaugeCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['健康度', '剩余'],
+        datasets: [
+          {
+            data: [50, 50],
+            backgroundColor: ['rgba(90, 123, 255, 0.85)', 'rgba(255, 255, 255, 0.08)'],
+            borderWidth: 0,
+            cutout: '70%',
+            circumference: 180,
+            rotation: 270
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: false
+          },
+          tooltip: {
+            enabled: false
+          }
+        }
+      }
+    });
     const badgeLevels = ['success', 'warning', 'danger'];
     const statusClasses = ['pending', 'success', 'error'];
     const runButtonDefaultText = runButton.textContent;
@@ -786,6 +1562,7 @@
     };
 
     const setBadgeLevel = (element, level) => {
+      if (!element) return;
       badgeLevels.forEach((cls) => element.classList.remove(cls));
       if (level) {
         element.classList.add(level);
@@ -808,6 +1585,270 @@
       }
     };
 
+    const defaultRequiredAlgorithms = new Set(['aes-256-gcm', 'sm4-gcm']);
+    const defaultAllowedAlgorithms = new Set(['aes-256-gcm', 'sm4-gcm', 'chacha20-poly1305']);
+
+    const scenarioPresets = [
+      {
+        key: 'attitude',
+        name: '姿态控制模糊',
+        description: '高频随机指令扰动姿态控制接口',
+        baselineResponse: 80,
+        requires_authentication: false,
+        allowed_commands: ['STATUS', 'OVERRIDE'],
+        checklist: [
+          'IMU 噪声注入幅度：12%',
+          '姿态误差阈值：±3.5°',
+          '姿态回正目标：800 ms'
+        ]
+      },
+      {
+        key: 'route',
+        name: '航线切换校验',
+        description: '模拟航线推送与禁飞区触发响应',
+        baselineResponse: 140,
+        requires_authentication: true,
+        allowed_commands: ['NAV', 'OVERRIDE', 'STATUS'],
+        checklist: [
+          '航线片段校验：5×5 栅格',
+          '禁飞区安全半径：1.5 km',
+          '指令重放防护：开启'
+        ]
+      },
+      {
+        key: 'emergency',
+        name: '应急链路回退',
+        description: '验证失联情况下的安全模式切换',
+        baselineResponse: 110,
+        requires_authentication: true,
+        allowed_commands: ['RETURN_HOME', 'OVERRIDE'],
+        checklist: [
+          '电量阈值：28%',
+          '应急降落半径：300 m',
+          '备用信道：卫星中继'
+        ]
+      }
+    ];
+
+    const scenarioByKey = Object.fromEntries(
+      scenarioPresets.map((scenario) => [scenario.key, { ...scenario }])
+    );
+    const scenarioKeyByName = Object.fromEntries(
+      scenarioPresets.map((scenario) => [scenario.name, scenario.key])
+    );
+
+    const uiState = {
+      activeScenario: 'attitude',
+      mode: 'MANUAL',
+      throttle: 68,
+      handshake: true,
+      cipher: 'AES-256-GCM',
+      keyLength: 256,
+      requiredAlgorithms: new Set(defaultRequiredAlgorithms),
+      allowedAlgorithms: new Set(defaultAllowedAlgorithms),
+      minimumKeyBits: 128,
+      minimumEncryptionScore: 0.7
+    };
+
+    const updateScenarioChecklist = (scenario) => {
+      scenarioChecklist.innerHTML = '';
+      scenario.checklist.forEach((item) => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        scenarioChecklist.appendChild(li);
+      });
+    };
+
+    const updateScenarioDetails = () => {
+      const scenario = scenarioByKey[uiState.activeScenario];
+      if (!scenario) return;
+      scenarioTitle.textContent = scenario.name;
+      scenarioDescription.textContent = scenario.description;
+      updateScenarioChecklist(scenario);
+      scenarioLatency.textContent = `${scenario.currentResponse || scenario.baselineResponse} ms`;
+      scenarioCommands.textContent = (scenario.allowed_commands || []).join(' / ') || '—';
+      const severityLabel = scenario.severity || 'low';
+      const severityText =
+        severityLabel === 'high' ? '高风险' : severityLabel === 'medium' ? '中风险' : '低风险';
+      scenarioRisk.textContent = severityText;
+    };
+
+    const setActiveScenario = (key) => {
+      if (!scenarioByKey[key]) return;
+      uiState.activeScenario = key;
+      scenarioTabs.forEach((tab) => {
+        tab.classList.toggle('active', tab.dataset.scenario === key);
+      });
+      updateScenarioDetails();
+    };
+
+    scenarioTabs.forEach((tab) => {
+      tab.addEventListener('click', () => setActiveScenario(tab.dataset.scenario));
+    });
+
+    const setMode = (mode) => {
+      uiState.mode = mode;
+      modeLabel.textContent = mode === 'AUTO' ? '自动 AUTO' : '手动 MANUAL';
+      modeSegmented.querySelectorAll('button').forEach((button) => {
+        button.classList.toggle('active', button.dataset.mode === mode);
+      });
+    };
+
+    modeSegmented.querySelectorAll('button').forEach((button) => {
+      button.addEventListener('click', () => setMode(button.dataset.mode));
+    });
+
+    const updateThrottleDisplay = () => {
+      throttleValue.textContent = `${uiState.throttle}%`;
+    };
+
+    throttleSlider.addEventListener('input', (event) => {
+      uiState.throttle = Number(event.target.value);
+      updateThrottleDisplay();
+    });
+
+    const enforceAllowedAlgorithms = () => {
+      uiState.requiredAlgorithms.forEach((algorithm) => {
+        if (!uiState.allowedAlgorithms.has(algorithm)) {
+          uiState.allowedAlgorithms.add(algorithm);
+        }
+      });
+    };
+
+    const syncChipState = () => {
+      requiredAlgorithmChips.forEach((chip) => {
+        const algorithm = chip.dataset.algorithm;
+        chip.classList.toggle('active', uiState.requiredAlgorithms.has(algorithm));
+      });
+      allowedAlgorithmChips.forEach((chip) => {
+        const algorithm = chip.dataset.algorithm;
+        chip.classList.toggle('active', uiState.allowedAlgorithms.has(algorithm));
+      });
+    };
+
+    const toggleAlgorithmChip = (chip) => {
+      const algorithm = chip.dataset.algorithm;
+      const target = chip.dataset.target;
+      if (!algorithm || !target) return;
+      if (target === 'required') {
+        if (uiState.requiredAlgorithms.has(algorithm)) {
+          if (uiState.requiredAlgorithms.size > 1) {
+            uiState.requiredAlgorithms.delete(algorithm);
+          }
+        } else {
+          uiState.requiredAlgorithms.add(algorithm);
+        }
+        enforceAllowedAlgorithms();
+      } else {
+        if (uiState.allowedAlgorithms.has(algorithm)) {
+          if (!uiState.requiredAlgorithms.has(algorithm)) {
+            uiState.allowedAlgorithms.delete(algorithm);
+          }
+        } else {
+          uiState.allowedAlgorithms.add(algorithm);
+        }
+      }
+      syncChipState();
+    };
+
+    requiredAlgorithmChips.forEach((chip) => {
+      chip.addEventListener('click', () => toggleAlgorithmChip(chip));
+    });
+    allowedAlgorithmChips.forEach((chip) => {
+      chip.addEventListener('click', () => toggleAlgorithmChip(chip));
+    });
+    const applyPayloadToControls = (payload = {}) => {
+      if (typeof payload.handshake_completed === 'boolean') {
+        uiState.handshake = payload.handshake_completed;
+        handshakeToggle.checked = uiState.handshake;
+      }
+      if (payload.observed_cipher) {
+        uiState.cipher = payload.observed_cipher;
+      }
+      if (payload.key_length) {
+        uiState.keyLength = payload.key_length;
+      }
+      const required = Array.isArray(payload.required_algorithms)
+        ? payload.required_algorithms.map((item) => String(item).toLowerCase())
+        : [...defaultRequiredAlgorithms];
+      uiState.requiredAlgorithms = new Set(required);
+      const allowed = Array.isArray(payload.allowed_algorithms)
+        ? payload.allowed_algorithms.map((item) => String(item).toLowerCase())
+        : [...defaultAllowedAlgorithms];
+      uiState.allowedAlgorithms = new Set(allowed);
+      enforceAllowedAlgorithms();
+      syncChipState();
+      if (payload.mode) {
+        setMode(payload.mode);
+      }
+      if (typeof payload.throttle === 'number') {
+        uiState.throttle = payload.throttle;
+        throttleSlider.value = String(uiState.throttle);
+        updateThrottleDisplay();
+      }
+      if (payload.active_scenario && scenarioByKey[payload.active_scenario]) {
+        setActiveScenario(payload.active_scenario);
+      }
+      if (payload.scenarios) {
+        payload.scenarios.forEach((item) => {
+          const key = scenarioKeyByName[item.name];
+          if (!key) {
+            return;
+          }
+          const scenario = scenarioByKey[key];
+          scenario.description = item.description || scenario.description;
+          scenario.requires_authentication = item.requires_authentication ?? scenario.requires_authentication;
+          scenario.allowed_commands = item.allowed_commands || scenario.allowed_commands;
+          scenario.currentResponse = item.expected_response_time_ms || scenario.baselineResponse;
+        });
+        updateScenarioDetails();
+      }
+      cipherSelect.value = uiState.cipher;
+      keySlider.value = String(uiState.keyLength || 256);
+      keyValueLabel.textContent = `${uiState.keyLength || 256} bits`;
+    };
+
+    const buildPayloadFromState = () => {
+      const throttleFactor = 1 + (uiState.throttle - 50) / 200;
+      const scenarios = scenarioPresets.map((preset) => {
+        const runtime = scenarioByKey[preset.key];
+        const response = Math.round((runtime.baselineResponse || preset.baselineResponse) * (preset.key === uiState.activeScenario ? throttleFactor : 1.05));
+        runtime.currentResponse = response;
+        return {
+          name: runtime.name,
+          description: runtime.description,
+          requires_authentication: runtime.requires_authentication,
+          expected_response_time_ms: response,
+          allowed_commands: runtime.allowed_commands
+        };
+      });
+      return {
+        handshake_completed: uiState.handshake,
+        observed_cipher: uiState.cipher,
+        key_length: uiState.keyLength,
+        required_algorithms: Array.from(uiState.requiredAlgorithms),
+        allowed_algorithms: Array.from(uiState.allowedAlgorithms),
+        minimum_key_bits: uiState.minimumKeyBits,
+        minimum_encryption_score: uiState.minimumEncryptionScore,
+        mode: uiState.mode,
+        throttle: uiState.throttle,
+        active_scenario: uiState.activeScenario,
+        scenarios
+      };
+    };
+
+    handshakeToggle.addEventListener('change', (event) => {
+      uiState.handshake = event.target.checked;
+    });
+
+    cipherSelect.addEventListener('change', (event) => {
+      uiState.cipher = event.target.value;
+    });
+
+    keySlider.addEventListener('input', (event) => {
+      uiState.keyLength = Number(event.target.value);
+      keyValueLabel.textContent = `${uiState.keyLength} bits`;
+    });
     const summarizeAssessment = (assessment) => {
       const firmwareSummary = countBySeverity(assessment.firmware?.findings || []);
       const penSummary = countBySeverity(assessment.pen_test?.findings || []);
@@ -822,8 +1863,11 @@
       allFindings.forEach((finding) => {
         overall[bucketSeverity(finding.severity)] += 1;
       });
-      const encryptionBucket = assessment.encryption?.meets_policy ? 'medium' : 'high';
-      overall[encryptionBucket] += encryptionIssues.length;
+      if (assessment.encryption && assessment.encryption.meets_policy === false) {
+        overall.high += encryptionIssues.length || 1;
+      } else {
+        overall.medium += encryptionIssues.length;
+      }
       const total = allFindings.length + encryptionIssues.length;
       return {
         firmware: firmwareSummary,
@@ -840,10 +1884,7 @@
       const updatedLow = [...baseTrendLow];
       updatedHigh[updatedHigh.length - 1] = summary.overall.high;
       updatedMedium[updatedMedium.length - 1] = summary.overall.medium;
-      const computedLow = Math.max(
-        0,
-        summary.overall.total - summary.overall.high - summary.overall.medium
-      );
+      const computedLow = Math.max(0, summary.overall.total - summary.overall.high - summary.overall.medium);
       updatedLow[updatedLow.length - 1] = computedLow;
       trendChart.data.datasets[0].data = updatedHigh;
       trendChart.data.datasets[1].data = updatedMedium;
@@ -867,12 +1908,71 @@
       return `${(bytes / 1024).toFixed(1)} KB`;
     };
 
+    const updateScenarioFindings = (assessment) => {
+      const findingsByScenario = new Map();
+      (assessment.pen_test?.findings || []).forEach((finding) => {
+        findingsByScenario.set(finding.scenario, finding);
+      });
+      scenarioPresets.forEach((preset) => {
+        const scenario = scenarioByKey[preset.key];
+        const finding = findingsByScenario.get(scenario.name);
+        if (finding) {
+          const bucket = bucketSeverity(finding.severity);
+          scenario.severity = bucket;
+          scenario.lastFinding = finding;
+        } else {
+          scenario.severity = 'low';
+          scenario.lastFinding = undefined;
+        }
+      });
+      updateScenarioDetails();
+    };
+
+    const computeControlHealth = (summary) => {
+      const penalties = summary.overall.high * 18 + summary.overall.medium * 8;
+      const handshakePenalty = uiState.handshake ? 0 : 20;
+      const modeAdjustment = uiState.mode === 'MANUAL' ? 6 : 0;
+      const throttleAdjustment = (uiState.throttle - 50) / 2;
+      const base = 92 + modeAdjustment + throttleAdjustment - handshakePenalty - penalties;
+      return Math.max(0, Math.min(100, Math.round(base)));
+    };
+
+    const updateGauge = (summary) => {
+      const health = computeControlHealth(summary);
+      gaugeChart.data.datasets[0].data = [health, Math.max(0, 100 - health)];
+      gaugeChart.update();
+      gaugeValue.textContent = `${health}%`;
+    };
+
+    const updateFlightTimeline = (assessment) => {
+      flightTimeline.innerHTML = '';
+      const baseTime = assessment.generated_at ? new Date(assessment.generated_at) : new Date();
+      const offsets = [30, 20, 10];
+      scenarioPresets.forEach((preset, index) => {
+        const scenario = scenarioByKey[preset.key];
+        const eventElement = document.createElement('div');
+        const severityClass = severityClassFromBucket(scenario.severity || 'low');
+        eventElement.className = `timeline-step ${severityClass}`;
+        const time = new Date(baseTime.getTime() - offsets[index] * 60 * 1000);
+        const timeLabel = `${String(time.getHours()).padStart(2, '0')}:${String(time.getMinutes()).padStart(2, '0')}`;
+        const title = document.createElement('strong');
+        title.textContent = `${timeLabel}`;
+        const subtitle = document.createElement('span');
+        const finding = scenario.lastFinding;
+        subtitle.textContent = finding
+          ? finding.issue
+          : scenario.severity === 'low'
+          ? '场景校验通过'
+          : '风险待核查';
+        eventElement.appendChild(title);
+        eventElement.appendChild(subtitle);
+        flightTimeline.appendChild(eventElement);
+      });
+    };
     const updateCards = (assessment, summary) => {
       setBadgeLevel(firmwareBadge, determineBadgeLevel(summary.firmware.counts));
       firmwareMetric.textContent = summary.firmware.total;
-      firmwareMetricLabel.textContent = summary.firmware.total
-        ? '发现固件告警'
-        : '固件校验通过';
+      firmwareMetricLabel.textContent = summary.firmware.total ? '发现固件告警' : '固件校验通过';
       const firmwareDigest = (assessment.firmware?.sha256 || '').slice(0, 12) || '未知';
       const signatureValid = assessment.firmware?.signature_valid;
       const signatureText =
@@ -881,9 +1981,10 @@
           : signatureValid === true
           ? '签名校验通过'
           : '未配置签名校验';
-      firmwareSubtitle.textContent = `${formatBytes(
-        assessment.firmware?.size_bytes || 0
-      )} / SHA256 ${firmwareDigest}… · ${signatureText}`;
+      firmwareSubtitle.textContent = `${formatBytes(assessment.firmware?.size_bytes || 0)} / SHA256 ${firmwareDigest}… · ${signatureText}`;
+      firmwareDigestLabel.textContent = `镜像指纹：${assessment.firmware?.sha256?.slice(0, 24) || '未知'}`;
+      firmwareSignatureLabel.textContent = `签名校验状态：${signatureText}`;
+      firmwareSourceLabel.textContent = `镜像来源：${assessment.metadata?.source === 'custom' ? '用户上传' : '样例镜像'}`;
 
       setBadgeLevel(penBadge, determineBadgeLevel(summary.pen.counts));
       penMetric.textContent = summary.pen.total;
@@ -893,6 +1994,9 @@
         ? assessment.pen_test.findings[0]?.issue || '存在风险待查看'
         : '所有场景响应正常';
       penSubtitle.textContent = `执行 ${executed} 项场景 / ${penHighlight}`;
+      penScenarioHighlight.textContent = `关键场景：${uiState.activeScenario ? scenarioByKey[uiState.activeScenario].name : '未知'}`;
+      penAuthLabel.textContent = `认证要求：${scenarioByKey[uiState.activeScenario]?.requires_authentication ? '需要' : '无需'}认证`;
+      penNextAction.textContent = summary.pen.total ? '建议：定位风险指令并立即封堵' : '建议：继续观察，下次巡检复核';
 
       let linkLevel = 'success';
       if (
@@ -914,11 +2018,70 @@
       linkMetric.textContent = `${encryptionScore}%`;
       linkMetricLabel.textContent = '加密得分';
       const cipher = assessment.communication?.observed_cipher || '未协商';
-      const keyLength = assessment.communication?.key_length
-        ? `${assessment.communication.key_length} bits`
-        : '密钥长度未知';
+      const keyLength = assessment.communication?.key_length ? `${assessment.communication.key_length} bits` : '密钥长度未知';
       const handshakeText = assessment.communication?.handshake_completed ? '握手成功' : '握手失败';
       linkSubtitle.textContent = `${assessment.communication?.protocol || '未知协议'} / ${cipher} / ${keyLength} · ${handshakeText}`;
+      linkProtocolLabel.textContent = `协议：${assessment.communication?.protocol || '未知'}`;
+      linkCipherLabel.textContent = `加密算法：${cipher}`;
+      linkKeyLabel.textContent = `密钥长度：${keyLength}`;
+    };
+
+    const updateLinkOverview = (assessment, summary) => {
+      const level = summary.communication.total > 0 || !assessment.communication?.handshake_completed ? 'warning' : 'success';
+      setBadgeLevel(linkOverviewBadge, level);
+      const handshakeText = assessment.communication?.handshake_completed ? '握手成功' : '握手失败';
+      handshakeStatusText.textContent = handshakeText;
+      cipherStatusText.textContent = assessment.communication?.observed_cipher || '未协商';
+      keyStatusText.textContent = assessment.communication?.key_length ? `${assessment.communication.key_length} bits` : '未知';
+      const score = Math.round((assessment.encryption?.score || 0) * 100);
+      encryptionScoreBar.style.width = `${Math.min(100, Math.max(0, score))}%`;
+      encryptionScoreLabel.textContent = `${score}%`;
+      setBadgeLevel(
+        encryptionPolicyBadge,
+        assessment.encryption?.meets_policy ? 'success' : summary.encryptionIssues > 0 ? 'danger' : 'warning'
+      );
+      encryptionPolicyBadge.textContent = assessment.encryption?.meets_policy ? '策略满足' : '策略不满足';
+    };
+
+    const updateSidebar = (assessment, summary) => {
+      const generatedAt = assessment.generated_at ? new Date(assessment.generated_at) : new Date();
+      sidebarStatusLastRun.textContent = `${generatedAt.getHours().toString().padStart(2, '0')}:${generatedAt
+        .getMinutes()
+        .toString()
+        .padStart(2, '0')}`;
+      sidebarStatusHandshake.textContent = assessment.communication?.handshake_completed ? '成功' : '失败';
+      sidebarStatusEncryption.textContent = `${Math.round((assessment.encryption?.score || 0) * 100)}%`;
+
+      const firmwareLevel = determineBadgeLevel(summary.firmware.counts);
+      setBadgeLevel(taskFirmwareStatus, firmwareLevel);
+      taskFirmwareDetail.textContent = summary.firmware.total
+        ? '检测已发现异常条目，正在生成报告'
+        : '固件校验稳定 · 正在持续对比';
+      taskFirmwareProgress.style.width = `${Math.min(100, 60 + summary.firmware.total * 15)}%`;
+
+      const penLevel = determineBadgeLevel(summary.pen.counts);
+      setBadgeLevel(taskPenStatus, penLevel);
+      taskPenDetail.textContent = summary.pen.total
+        ? '发现可疑指令响应，等待确认'
+        : '模拟指令响应正常 · 阈值良好';
+      taskPenProgress.style.width = `${Math.min(100, 40 + summary.pen.total * 18)}%`;
+
+      const linkLevel = summary.communication.total > 0 || summary.encryptionIssues > 0 ? 'warning' : 'success';
+      setBadgeLevel(taskLinkStatus, linkLevel);
+      taskLinkDetail.textContent = summary.communication.total
+        ? '链路存在待处理告警'
+        : '链路待检测或排队中';
+      taskLinkProgress.style.width = `${summary.communication.total ? 76 : 24}%`;
+
+      const headingBase = (assessment.communication?.key_length || 180) % 360;
+      gpsHeading.textContent = `${Math.round(headingBase)}°`;
+      const signalStrength = assessment.communication?.handshake_completed ? 82 : 35;
+      gpsSignalBar.style.width = `${signalStrength}%`;
+      gpsSignalLabel.textContent = assessment.communication?.handshake_completed ? '稳定' : '异常';
+      gpsStatus.textContent = assessment.communication?.handshake_completed
+        ? '信号稳定，误差 '
+        : '信号扰动，已启用备用链路';
+      gpsError.textContent = assessment.communication?.handshake_completed ? '±0.3 m' : '±1.4 m';
     };
 
     const updateEvents = (assessment) => {
@@ -947,9 +2110,7 @@
           '加密策略',
           assessment.encryption?.meets_policy ? 'medium' : 'critical',
           issue,
-          `算法 ${assessment.encryption?.algorithm || '未知'} / 密钥 ${
-            assessment.encryption?.key_length || '未知'
-          }`
+          `算法 ${assessment.encryption?.algorithm || '未知'} / 密钥 ${assessment.encryption?.key_length || '未知'}`
         )
       );
 
@@ -998,16 +2159,18 @@
         eventList.appendChild(eventElement);
       });
     };
-
-    const updateDashboard = (assessment) => {
+    const updateDashboard = (assessment, payload) => {
       const summary = summarizeAssessment(assessment);
+      updateScenarioFindings(assessment);
       updateCards(assessment, summary);
+      updateLinkOverview(assessment, summary);
       updateTrend(summary);
       updateAlertChart(summary);
+      updateGauge(summary);
+      updateFlightTimeline(assessment);
       updateEvents(assessment);
-      const generatedAt = assessment.generated_at
-        ? new Date(assessment.generated_at)
-        : new Date();
+      updateSidebar(assessment, summary);
+      const generatedAt = assessment.generated_at ? new Date(assessment.generated_at) : new Date();
       updateStatus(
         'success',
         `最新检测时间 ${generatedAt.toLocaleTimeString('zh-CN', {
@@ -1016,6 +2179,9 @@
           hour12: false
         })}`
       );
+      if (payload) {
+        applyPayloadToControls(payload);
+      }
     };
 
     const fetchState = async () => {
@@ -1026,26 +2192,27 @@
       }
       const payload = await response.json();
       if (payload?.assessment) {
-        updateDashboard(payload.assessment);
+        updateDashboard(payload.assessment, payload.payload);
       } else {
         throw new Error('接口返回数据异常');
       }
     };
 
-    const runAssessment = async () => {
+    const runAssessment = async (overridePayload) => {
       setLoading(true);
       try {
+        const payload = { ...buildPayloadFromState(), ...(overridePayload || {}) };
         const response = await fetch('/api/run', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({})
+          body: JSON.stringify(payload)
         });
         if (!response.ok) {
           const errorText = await response.text();
           throw new Error(errorText || '服务端返回异常');
         }
-        const payload = await response.json();
-        updateDashboard(payload.assessment);
+        const result = await response.json();
+        updateDashboard(result.assessment, result.payload);
       } catch (error) {
         console.error(error);
         updateStatus('error', `检测失败：${error.message || error}`);
@@ -1056,7 +2223,26 @@
 
     runButton.addEventListener('click', () => runAssessment());
 
+    simulateAnomalyBtn.addEventListener('click', () => {
+      uiState.handshake = false;
+      handshakeToggle.checked = false;
+      runAssessment({ handshake_completed: false, observed_cipher: 'NONE', key_length: 64 });
+    });
+
+    restoreBtn.addEventListener('click', () => {
+      uiState.handshake = true;
+      handshakeToggle.checked = true;
+      uiState.cipher = 'AES-256-GCM';
+      cipherSelect.value = 'AES-256-GCM';
+      uiState.keyLength = 256;
+      keySlider.value = '256';
+      keyValueLabel.textContent = '256 bits';
+      runAssessment();
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
+      updateThrottleDisplay();
+      syncChipState();
       fetchState().catch((error) => {
         console.error(error);
         updateStatus('error', '无法加载初始数据，请点击“执行检测”重试。');

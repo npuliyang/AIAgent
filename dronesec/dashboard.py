@@ -205,7 +205,13 @@ class DashboardRequestHandler(BaseHTTPRequestHandler):
                 result = server.compute(server.last_payload)
             else:
                 result = server.last_result
-            self._write_json(200, {"assessment": result})
+            self._write_json(
+                200,
+                {
+                    "assessment": result,
+                    "payload": server.last_payload,
+                },
+            )
             return
         if self.path == "/health":
             self._write_json(200, {"status": "ok"})
@@ -231,7 +237,7 @@ class DashboardRequestHandler(BaseHTTPRequestHandler):
         except Exception as exc:  # pragma: no cover - surfaced to the UI
             self._write_json(500, {"error": str(exc)})
             return
-        self._write_json(200, {"assessment": result})
+        self._write_json(200, {"assessment": result, "payload": server.last_payload})
 
 
 def serve(host: str = "0.0.0.0", port: int = 8080) -> None:
