@@ -14,6 +14,7 @@ from .models import (
 from .firmware import FirmwareCollector, FirmwareAnalyzer
 from .flight_control import FlightControlPenTester
 from .communication import CommunicationLinkInspector
+from .encryption import EncryptionStrengthEvaluator
 from .orchestrator import DroneSecurityFramework
 from .dashboard import run_interactive_assessment, serve as serve_dashboard
 
@@ -32,6 +33,7 @@ __all__ = [
     "FlightControlPenTester",
     "CommunicationLinkInspector",
     "DroneSecurityFramework",
+    "EncryptionStrengthEvaluator",
     "run_interactive_assessment",
     "serve_dashboard",
 ]
